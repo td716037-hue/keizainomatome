@@ -1,0 +1,3137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>コンビニエンスストアの新たなサービスを企画しよう</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans JP', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .step-tab-btn[aria-selected="true"] {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    }
+
+    .city-example-btn[aria-pressed="true"] {
+      background-color: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+    }
+
+    .chart-tab[aria-selected="true"] {
+      background-color: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+
+    .diamond-drop-target.is-drag-over {
+      border-color: #0f766e !important;
+      background-color: #ccfbf1 !important;
+      transform: scale(1.02);
+    }
+
+    .service-slide-card {
+      touch-action: none;
+      user-select: none;
+    }
+
+    #floating-slide-ghost {
+      pointer-events: none;
+      position: fixed;
+      z-index: 60;
+      transform: translate(-50%, -50%) scale(1.04);
+      transition: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-stone-100 text-slate-800 antialiased selection:bg-teal-200 selection:text-slate-900">
+  <!-- Toast Notification Banner -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-semibold text-white shadow-xl transition-all"
+  ></div>
+
+  <!-- Floating Slide Ghost Card for Pointer / Touch Drag -->
+  <div
+    id="floating-slide-ghost"
+    class="hidden w-56 rounded-2xl border-2 border-teal-700 bg-white p-3 text-left shadow-2xl"
+  ></div>
+
+  <div class="mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-7">
+    <!-- Application Header & Student Metadata -->
+    <header class="rounded-3xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center rounded-full bg-teal-700/10 px-3 py-1 text-xs font-extrabold tracking-wide text-teal-800">
+            第4章 私たちの暮らしと経済
+          </span>
+          <span class="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
+            みんなでチャレンジ
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="btn-reset-all"
+            class="rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-700 transition hover:bg-stone-100"
+          >
+            リセット
+          </button>
+        </div>
+      </div>
+
+      <h1 class="mt-3 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+        コンビニエンスストアの新たなサービスを企画しよう
+      </h1>
+
+      <!-- Student Meta Inputs -->
+      <div class="mt-4 grid grid-cols-1 gap-3 rounded-2xl border border-stone-200 bg-stone-50/80 p-3.5 sm:grid-cols-3">
+        <div>
+          <label for="input-class" class="block text-[11px] font-extrabold text-slate-700">組</label>
+          <input
+            id="input-class"
+            type="text"
+            class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 sm:text-sm"
+          />
+        </div>
+        <div>
+          <label for="input-number" class="block text-[11px] font-extrabold text-slate-700">出席番号</label>
+          <input
+            id="input-number"
+            type="text"
+            class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 sm:text-sm"
+          />
+        </div>
+        <div>
+          <label for="input-name" class="block text-[11px] font-extrabold text-slate-700">氏名</label>
+          <input
+            id="input-name"
+            type="text"
+            class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 sm:text-sm"
+          />
+        </div>
+      </div>
+
+      <!-- Step & Card Tab Navigation -->
+      <nav aria-label="ステップ切り替え" class="mt-4 flex flex-wrap gap-1.5 border-t border-stone-200 pt-4" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-step-tab="1"
+          class="step-tab-btn rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+        >
+          STEP 1 記入例
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-step-tab="2"
+          class="step-tab-btn rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+        >
+          STEP 2 個人（ダイヤ）
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-step-tab="3"
+          class="step-tab-btn rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+        >
+          STEP 3 グループ交流
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-step-tab="4"
+          class="step-tab-btn rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+        >
+          STEP 4 150字まとめ
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-step-tab="card"
+          class="step-tab-btn rounded-xl border border-teal-700/40 bg-teal-50 px-3.5 py-2 text-xs font-extrabold text-teal-900 transition hover:bg-teal-100"
+        >
+          提出カード
+        </button>
+      </nav>
+    </header>
+
+    <main class="mt-4">
+      <!-- STEP 1: Reference Examples for A, B, and C Cities -->
+      <section
+        id="step-panel-1"
+        role="tabpanel"
+        data-step-panel="1"
+        class="step-panel rounded-3xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-6"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-extrabold tracking-wider text-white">
+              STEP 1
+            </span>
+            <span class="text-xs font-extrabold text-teal-800">
+              みんなでチャレンジ（1）3つの視点（経営者・労働者・消費者）の記入例
+            </span>
+          </div>
+          <span class="text-[11px] font-bold text-slate-500">A市・B市・C市の見本を確認</span>
+        </div>
+
+        <h2 class="mt-3 text-lg font-extrabold text-slate-900 sm:text-xl">
+          地域の特色に応じて、3つの視点からどのように整理できるか確かめよう
+        </h2>
+        <p class="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
+          A市・B市・C市の記入例を切り替えて、それぞれの地域でどのような視点が大切になるか確認しましょう。
+        </p>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-city-example="A"
+            aria-pressed="true"
+            class="city-example-btn rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+          >
+            A市の記入例
+          </button>
+          <button
+            type="button"
+            data-city-example="B"
+            aria-pressed="false"
+            class="city-example-btn rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+          >
+            B市の記入例
+          </button>
+          <button
+            type="button"
+            data-city-example="C"
+            aria-pressed="false"
+            class="city-example-btn rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+          >
+            C市の記入例
+          </button>
+        </div>
+
+        <!-- City Example Detail Card -->
+        <article class="mt-4 rounded-2xl border border-teal-200/80 bg-teal-50/40 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="city-example-title" class="text-sm font-extrabold text-slate-900 sm:text-base"></h3>
+            <span
+              id="city-example-badge"
+              class="rounded-full bg-teal-800 px-2.5 py-0.5 text-[11px] font-extrabold text-white"
+            ></span>
+          </div>
+          <p id="city-example-summary" class="mt-2 text-xs leading-relaxed text-slate-700 sm:text-sm"></p>
+
+          <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+            <article class="rounded-2xl border border-stone-200 bg-white p-3.5">
+              <h4 class="text-xs font-extrabold text-teal-900">経営者（店舗・企業）の視点</h4>
+              <ul id="city-example-owner" class="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700"></ul>
+            </article>
+            <article class="rounded-2xl border border-stone-200 bg-white p-3.5">
+              <h4 class="text-xs font-extrabold text-teal-900">労働者の視点</h4>
+              <ul id="city-example-worker" class="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700"></ul>
+            </article>
+            <article class="rounded-2xl border border-stone-200 bg-white p-3.5">
+              <h4 class="text-xs font-extrabold text-teal-900">消費者の視点</h4>
+              <ul id="city-example-consumer" class="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700"></ul>
+            </article>
+          </div>
+        </article>
+
+        <!-- A / B / C City Overview Comparison -->
+        <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+          <article class="rounded-2xl border border-stone-200 bg-stone-50/70 p-3.5">
+            <h3 class="text-xs font-extrabold text-slate-900">A市</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-700">
+              自然が豊かで人口減少が進む地域。競合が少なく、地域住民の生活拠点や見守り・持続可能性が重視されやすい。
+            </p>
+          </article>
+          <article class="rounded-2xl border border-stone-200 bg-stone-50/70 p-3.5">
+            <h3 class="text-xs font-extrabold text-slate-900">B市</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-700">
+              工場や住宅が混在し、通勤・通学や車利用も多い地域。時間帯ごとの効率や従業員の働きやすさが重要になりやすい。
+            </p>
+          </article>
+          <article class="rounded-2xl border border-stone-200 bg-stone-50/70 p-3.5">
+            <h3 class="text-xs font-extrabold text-slate-900">C市</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-700">
+              再開発が進み人通りや客数が見込める地域。他店との差別化や環境配慮・社会的責任などの視点が大切になりやすい。
+            </p>
+          </article>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-stone-200 pt-4">
+          <button
+            type="button"
+            data-next-step="2"
+            class="next-step-btn rounded-2xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-slate-800 sm:text-sm"
+          >
+            STEP 2へ進む →
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2: Store Re-selection, Diamond Ranking (1-5), and p.179 Data -->
+      <section
+        id="step-panel-2"
+        role="tabpanel"
+        data-step-panel="2"
+        class="step-panel hidden rounded-3xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-6"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-extrabold tracking-wider text-white">
+              STEP 2
+            </span>
+            <span class="text-xs font-extrabold text-teal-800">
+              出店先の再選択 ＆ みんなでチャレンジ（2）個人活動（ダイヤモンドランキング）
+            </span>
+          </div>
+          <span class="text-[11px] font-bold text-slate-500">①出店先 → ②ダイヤ → ③p.179資料</span>
+        </div>
+
+        <h2 class="mt-3 text-lg font-extrabold text-slate-900 sm:text-xl">
+          出店したい1か所を改めて選び、新たなサービスの優先順位を組み立てよう
+        </h2>
+
+        <!-- Part A: Re-select Store Location (A, B, or C City) -->
+        <section class="mt-4 rounded-2xl border border-stone-200 bg-stone-50/80 p-4">
+          <h3 class="text-sm font-extrabold text-slate-900">
+            ① 改めてA市・B市・C市から出店したいと思う1か所を選ぶ
+          </h3>
+          <p class="mt-0.5 text-xs text-slate-600">
+            導入の活動やこれまでの学習をふり返り、改めて出店したい1か所と理由を選びましょう。
+          </p>
+          <div class="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div>
+              <label for="select-city" class="block text-xs font-extrabold text-slate-800">
+                出店したい市（1か所）
+              </label>
+              <select
+                id="select-city"
+                class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 sm:text-sm"
+              >
+                <option value="">選択してください</option>
+                <option value="A">A市</option>
+                <option value="B">B市</option>
+                <option value="C">C市</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <div class="flex items-center justify-between">
+                <label for="city-reason-input" class="block text-xs font-extrabold text-slate-800">
+                  その市を選んだ理由
+                </label>
+                <span id="city-reason-count" class="text-[11px] font-semibold text-slate-500">0字</span>
+              </div>
+              <textarea
+                id="city-reason-input"
+                rows="2"
+                class="mt-1 w-full rounded-2xl border border-stone-300 bg-white p-3 text-xs leading-relaxed text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 sm:text-sm"
+              ></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Part B: 1-3-1 Diamond Ranking (Items 1-5) -->
+        <section class="mt-5 rounded-2xl border border-stone-200 bg-white p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900 sm:text-base">
+                ② ダイヤモンドランキング（1〜5の5項目で優先順位・序列をつける）
+              </h3>
+              <p class="mt-0.5 text-xs text-slate-600">
+                1〜5のカードを<strong>指やマウスでスライド（ドラッグ）してはめる</strong>か、枠を選んでタップして、ダイヤモンド型に配置しましょう。
+              </p>
+            </div>
+            <button
+              type="button"
+              id="btn-clear-diamond"
+              class="rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-stone-200"
+            >
+              ランキングをクリア
+            </button>
+          </div>
+
+          <!-- Placement Target Selector -->
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-700">タップ配置先の枠：</span>
+            <button
+              type="button"
+              data-slot="top"
+              class="slot-select-btn rounded-xl border border-amber-500 bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-white transition"
+            >
+              最上位（1つ）
+            </button>
+            <button
+              type="button"
+              data-slot="mid"
+              class="slot-select-btn rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 transition hover:bg-stone-100"
+            >
+              中位（3つ）
+            </button>
+            <button
+              type="button"
+              data-slot="bottom"
+              class="slot-select-btn rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 transition hover:bg-stone-100"
+            >
+              後回し（1つ）
+            </button>
+          </div>
+
+          <!-- 5 Service Items -->
+          <div id="service-bank" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5"></div>
+
+          <!-- Color Legend -->
+          <div id="service-color-legend" class="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-stone-200 bg-stone-50/80 px-3 py-2 text-[11px] font-bold text-slate-700"></div>
+
+          <!-- 1-3-1 Diamond Visual Layout -->
+          <div class="mt-4 rounded-2xl border border-stone-200 bg-stone-50/80 p-4">
+            <div class="flex justify-center">
+              <div class="w-full max-w-xs">
+                <div class="mb-1 text-center text-[11px] font-extrabold text-amber-900">
+                  最上位（最優先・1つ）
+                </div>
+                <div
+                  id="diamond-slot-top"
+                  data-drop-slot="top"
+                  class="diamond-drop-target min-h-[64px] rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/70 p-2.5 text-center text-xs font-bold text-slate-700 transition"
+                ></div>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <div class="mb-1 text-center text-[11px] font-extrabold text-slate-700">
+                中位（3つ）
+              </div>
+              <div
+                id="diamond-slot-mid"
+                class="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+              ></div>
+            </div>
+
+            <div class="mt-4 flex justify-center">
+              <div class="w-full max-w-xs">
+                <div class="mb-1 text-center text-[11px] font-extrabold text-slate-700">
+                  後回し（1つ）
+                </div>
+                <div
+                  id="diamond-slot-bottom"
+                  data-drop-slot="bottom"
+                  class="diamond-drop-target min-h-[64px] rounded-2xl border-2 border-dashed border-slate-400 bg-white p-2.5 text-center text-xs font-bold text-slate-700 transition"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reasons for Top & Bottom Services -->
+          <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-2xl border border-amber-200/90 bg-amber-50/40 p-3.5">
+              <div class="flex items-center justify-between">
+                <label for="top-reason-input" class="block text-xs font-extrabold text-amber-950">
+                  最上位（1つ）に選んだ理由
+                </label>
+                <span id="top-reason-count" class="text-[11px] font-semibold text-slate-500">0字</span>
+              </div>
+              <textarea
+                id="top-reason-input"
+                rows="2"
+                class="mt-1.5 w-full rounded-xl border border-amber-300/80 bg-white p-2.5 text-xs leading-relaxed text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 sm:text-sm"
+              ></textarea>
+            </div>
+
+            <div class="rounded-2xl border border-stone-200 bg-stone-50/70 p-3.5">
+              <div class="flex items-center justify-between">
+                <label for="bottom-reason-input" class="block text-xs font-extrabold text-slate-800">
+                  後回し（1つ）にした理由
+                </label>
+                <span id="bottom-reason-count" class="text-[11px] font-semibold text-slate-500">0字</span>
+              </div>
+              <textarea
+                id="bottom-reason-input"
+                rows="2"
+                class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white p-2.5 text-xs leading-relaxed text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 sm:text-sm"
+              ></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Part C: p.179 Interactive Chart & Perspective Hints -->
+        <section class="mt-5 rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900 sm:text-base">
+              ③ 教科書p.179の資料と経済の見方・考え方のヒント
+            </h3>
+            <span class="text-[11px] font-bold text-slate-500">資料を選んで根拠を確認</span>
+          </div>
+
+          <div class="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="p.179資料切り替え">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-chart="age"
+              class="chart-tab rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+            >
+              資料1 年齢・人口
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-chart="used"
+              class="chart-tab rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+            >
+              資料2 よく利用するサービス
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-chart="needed"
+              class="chart-tab rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+            >
+              資料3 ないと困るサービス
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-chart="social"
+              class="chart-tab rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+            >
+              資料4 社会的責任
+            </button>
+          </div>
+
+          <div class="mt-3 rounded-2xl border border-stone-200 bg-white p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="chart-title" class="text-xs font-extrabold text-slate-900 sm:text-sm"></div>
+              <div id="chart-unit" class="text-[11px] font-bold text-slate-500"></div>
+            </div>
+
+            <div id="chart-bars" class="mt-3">
+              <canvas
+                id="step2-tab-chart-canvas"
+                class="h-auto w-full rounded-xl border border-stone-200 bg-stone-50/50"
+              ></canvas>
+            </div>
+
+            <div class="mt-4 border-t border-stone-100 pt-3">
+              <div class="text-[11px] font-extrabold text-teal-900">結びつけやすい見方・考え方のキーワード</div>
+              <div id="chart-perspectives" class="mt-1.5 flex flex-wrap gap-1.5"></div>
+              <p id="chart-hint-note" class="mt-2 text-xs leading-relaxed text-slate-600"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Part D: Four Reference Charts (1 to 4) -->
+        <section class="mt-5 rounded-2xl border border-amber-200/90 bg-amber-50/40 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900 sm:text-base">
+              ④ 教科書p.179 資料1〜4 一覧
+            </h3>
+            <span class="text-[11px] font-bold text-slate-500">1〜4の数値・傾向を確認</span>
+          </div>
+
+          <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <figure class="rounded-2xl border border-stone-200 bg-white p-2.5">
+              <figcaption class="mb-1.5 text-[11px] font-extrabold text-slate-800">
+                資料1 コンビニエンスストアの年齢別の1日平均客数の推移
+              </figcaption>
+              <canvas
+                id="step2-img-canvas-1"
+                class="h-auto w-full rounded-xl border border-stone-100 bg-stone-50/50"
+              ></canvas>
+            </figure>
+
+            <figure class="rounded-2xl border border-stone-200 bg-white p-2.5">
+              <figcaption class="mb-1.5 text-[11px] font-extrabold text-slate-800">
+                資料2 コンビニエンスストアでよく利用するサービス
+              </figcaption>
+              <canvas
+                id="step2-img-canvas-2"
+                class="h-auto w-full rounded-xl border border-stone-100 bg-stone-50/50"
+              ></canvas>
+            </figure>
+
+            <figure class="rounded-2xl border border-stone-200 bg-white p-2.5">
+              <figcaption class="mb-1.5 text-[11px] font-extrabold text-slate-800">
+                資料3 コンビニエンスストアにないと困るサービス
+              </figcaption>
+              <canvas
+                id="step2-img-canvas-3"
+                class="h-auto w-full rounded-xl border border-stone-100 bg-stone-50/50"
+              ></canvas>
+            </figure>
+
+            <figure class="rounded-2xl border border-stone-200 bg-white p-2.5">
+              <figcaption class="mb-1.5 text-[11px] font-extrabold text-slate-800">
+                資料4 コンビニエンスストアに期待する社会的責任
+              </figcaption>
+              <canvas
+                id="step2-img-canvas-4"
+                class="h-auto w-full rounded-xl border border-stone-100 bg-stone-50/50"
+              ></canvas>
+            </figure>
+          </div>
+        </section>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-4">
+          <button
+            type="button"
+            data-next-step="1"
+            class="next-step-btn rounded-2xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+          >
+            ← STEP 1へ戻る
+          </button>
+          <button
+            type="button"
+            data-next-step="3"
+            class="next-step-btn rounded-2xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-slate-800 sm:text-sm"
+          >
+            STEP 3へ進む →
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 3: Group Exchange -->
+      <section
+        id="step-panel-3"
+        role="tabpanel"
+        data-step-panel="3"
+        class="step-panel hidden rounded-3xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-6"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-extrabold tracking-wider text-white">
+              STEP 3
+            </span>
+            <span class="text-xs font-extrabold text-teal-800">
+              みんなでチャレンジ（3）グループ活動｜3〜4人組で交流しよう
+            </span>
+          </div>
+          <span class="text-[11px] font-bold text-slate-500">友達の選択・ダイヤを記録</span>
+        </div>
+
+        <h2 class="mt-3 text-lg font-extrabold text-slate-900 sm:text-xl">
+          グループの友達が何を選び、どんなダイヤモンドランキングにしたか記録しよう
+        </h2>
+        <p class="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
+          3〜4人組で互いに最上位や最下位・順位を見せ合い、「持続可能性」「効率と公正」「希少性」などの観点から意見を交わしましょう。
+        </p>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <!-- Self Card (Auto-reflected from STEP 2) -->
+          <article class="rounded-2xl border-2 border-teal-600/50 bg-teal-50/40 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold text-teal-950">自分（STEP 2の選択）</h3>
+              <span class="shrink-0 whitespace-nowrap rounded-full bg-teal-800 px-2 py-0.5 text-[10px] font-extrabold text-white">自動反映</span>
+            </div>
+
+            <div class="mt-3">
+              <div class="block text-xs font-extrabold text-slate-800">名前</div>
+              <div
+                id="step3-my-name"
+                class="mt-1 rounded-xl border border-teal-200/80 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+              >未入力</div>
+            </div>
+
+            <div class="mt-3">
+              <div class="block text-xs font-extrabold text-slate-800">選んだ市</div>
+              <div
+                id="step3-my-city"
+                class="mt-1 rounded-xl border border-teal-200/80 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+              >未選択</div>
+            </div>
+
+            <div class="mt-3">
+              <div class="block text-xs font-extrabold text-slate-800">最上位（1つ）のサービス</div>
+              <div
+                id="step3-my-top"
+                class="mt-1 rounded-xl border border-teal-200/80 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+              >未選択</div>
+            </div>
+
+            <div class="mt-3">
+              <div class="block text-xs font-extrabold text-slate-800">最下位・後回し（1つ）のサービス</div>
+              <div
+                id="step3-my-bottom"
+                class="mt-1 rounded-xl border border-teal-200/80 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+              >未選択</div>
+            </div>
+          </article>
+
+          <!-- Friend 1 -->
+          <article class="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
+            <div class="flex items-center justify-between">
+              <label for="friend-a-name" class="block text-xs font-extrabold text-slate-900">
+                友達 1 の名前
+              </label>
+              <span class="shrink-0 whitespace-nowrap text-[10px] font-bold text-slate-400">任意</span>
+            </div>
+            <input
+              id="friend-a-name"
+              type="text"
+              class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-teal-700 focus:outline-none"
+            />
+
+            <label for="friend-a-city" class="mt-3 block text-xs font-extrabold text-slate-800">
+              選んだ市
+            </label>
+            <select
+              id="friend-a-city"
+              class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+            >
+              <option value="">未選択</option>
+              <option value="A市">A市</option>
+              <option value="B市">B市</option>
+              <option value="C市">C市</option>
+            </select>
+
+            <label for="friend-a-top" class="mt-3 block text-xs font-extrabold text-slate-800">
+              最上位（1つ）のサービス
+            </label>
+            <select
+              id="friend-a-top"
+              class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+            >
+              <option value="">未選択</option>
+              <option value="1 デリバリー＆見守り">1 デリバリー＆見守り</option>
+              <option value="2 地産地消＆イベント">2 地産地消＆イベント</option>
+              <option value="3 SDGs・食品ロス対応">3 SDGs・食品ロス対応</option>
+              <option value="4 セルフレジ・ロボット">4 セルフレジ・ロボット</option>
+              <option value="5 他業種出店併設">5 他業種出店併設</option>
+            </select>
+
+            <label for="friend-a-bottom" class="mt-3 block text-xs font-extrabold text-slate-800">
+              最下位・後回し（1つ）のサービス
+            </label>
+            <select
+              id="friend-a-bottom"
+              class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+            >
+              <option value="">未選択</option>
+              <option value="1 デリバリー＆見守り">1 デリバリー＆見守り</option>
+              <option value="2 地産地消＆イベント">2 地産地消＆イベント</option>
+              <option value="3 SDGs・食品ロス対応">3 SDGs・食品ロス対応</option>
+              <option value="4 セルフレジ・ロボット">4 セルフレジ・ロボット</option>
+              <option value="5 他業種出店併設">5 他業種出店併設</option>
+            </select>
+          </article>
+
+          <!-- Friend 2 -->
+          <article class="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
+            <div class="flex items-center justify-between">
+              <label for="friend-b-name" class="block text-xs font-extrabold text-slate-900">
+                友達 2 の名前
+              </label>
+              <span class="shrink-0 whitespace-nowrap text-[10px] font-bold text-slate-400">任意</span>
+            </div>
+            <input
+              id="friend-b-name"
+              type="text"
+              class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-teal-700 focus:outline-none"
+            />
+
+            <label for="friend-b-city" class="mt-3 block text-xs font-extrabold text-slate-800">
+              選んだ市
+            </label>
+            <select
+              id="friend-b-city"
+              class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+            >
+              <option value="">未選択</option>
+              <option value="A市">A市</option>
+              <option value="B市">B市</option>
+              <option value="C市">C市</option>
+            </select>
+
+            <label for="friend-b-top" class="mt-3 block text-xs font-extrabold text-slate-800">
+              最上位（1つ）のサービス
+            </label>
+            <select
+              id="friend-b-top"
+              class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+            >
+              <option value="">未選択</option>
+              <option value="1 デリバリー＆見守り">1 デリバリー＆見守り</option>
+              <option value="2 地産地消＆イベント">2 地産地消＆イベント</option>
+              <option value="3 SDGs・食品ロス対応">3 SDGs・食品ロス対応</option>
+              <option value="4 セルフレジ・ロボット">4 セルフレジ・ロボット</option>
+              <option value="5 他業種出店併設">5 他業種出店併設</option>
+            </select>
+
+            <label for="friend-b-bottom" class="mt-3 block text-xs font-extrabold text-slate-800">
+              最下位・後回し（1つ）のサービス
+            </label>
+            <select
+              id="friend-b-bottom"
+              class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+            >
+              <option value="">未選択</option>
+              <option value="1 デリバリー＆見守り">1 デリバリー＆見守り</option>
+              <option value="2 地産地消＆イベント">2 地産地消＆イベント</option>
+              <option value="3 SDGs・食品ロス対応">3 SDGs・食品ロス対応</option>
+              <option value="4 セルフレジ・ロボット">4 セルフレジ・ロボット</option>
+              <option value="5 他業種出店併設">5 他業種出店併設</option>
+            </select>
+          </article>
+
+          <!-- Friend 3 -->
+          <article class="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <label for="friend-c-name" class="block text-xs font-extrabold text-slate-900">
+                  友達 3 の名前
+                </label>
+                <span class="shrink-0 whitespace-nowrap text-[10px] font-bold text-slate-400">4人目・任意</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  id="btn-add-friend-c"
+                  class="rounded-lg border border-teal-700/30 bg-teal-50 px-2.5 py-1 text-[11px] font-extrabold text-teal-900 transition hover:bg-teal-100"
+                >
+                  追加
+                </button>
+                <button
+                  type="button"
+                  id="btn-remove-friend-c"
+                  class="hidden rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-extrabold text-rose-800 transition hover:bg-rose-100"
+                >
+                  消去
+                </button>
+              </div>
+            </div>
+
+            <div id="friend-c-placeholder" class="mt-3 rounded-xl border border-dashed border-stone-300 bg-white/80 p-3 text-center text-xs font-bold text-slate-500">
+              4人組の場合は「追加」ボタンを押して友達 3 を追加できます
+            </div>
+
+            <div id="friend-c-fields" class="hidden">
+              <input
+                id="friend-c-name"
+                type="text"
+                class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-teal-700 focus:outline-none"
+              />
+
+              <label for="friend-c-city" class="mt-3 block text-xs font-extrabold text-slate-800">
+                選んだ市
+              </label>
+              <select
+                id="friend-c-city"
+                class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+              >
+                <option value="">未選択</option>
+                <option value="A市">A市</option>
+                <option value="B市">B市</option>
+                <option value="C市">C市</option>
+              </select>
+
+              <label for="friend-c-top" class="mt-3 block text-xs font-extrabold text-slate-800">
+                最上位（1つ）のサービス
+              </label>
+              <select
+                id="friend-c-top"
+                class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+              >
+                <option value="">未選択</option>
+                <option value="1 デリバリー＆見守り">1 デリバリー＆見守り</option>
+                <option value="2 地産地消＆イベント">2 地産地消＆イベント</option>
+                <option value="3 SDGs・食品ロス対応">3 SDGs・食品ロス対応</option>
+                <option value="4 セルフレジ・ロボット">4 セルフレジ・ロボット</option>
+                <option value="5 他業種出店併設">5 他業種出店併設</option>
+              </select>
+
+              <label for="friend-c-bottom" class="mt-3 block text-xs font-extrabold text-slate-800">
+                最下位・後回し（1つ）のサービス
+              </label>
+              <select
+                id="friend-c-bottom"
+                class="friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900"
+              >
+                <option value="">未選択</option>
+                <option value="1 デリバリー＆見守り">1 デリバリー＆見守り</option>
+                <option value="2 地産地消＆イベント">2 地産地消＆イベント</option>
+                <option value="3 SDGs・食品ロス対応">3 SDGs・食品ロス対応</option>
+                <option value="4 セルフレジ・ロボット">4 セルフレジ・ロボット</option>
+                <option value="5 他業種出店併設">5 他業種出店併設</option>
+              </select>
+            </div>
+          </article>
+        </div>
+
+        <div class="mt-4">
+          <div class="flex items-center justify-between">
+            <label for="group-memo-input" class="block text-xs font-extrabold text-slate-800">
+              話し合って気づいたこと・視点の違い（任意）
+            </label>
+            <span id="group-memo-count" class="text-[11px] font-semibold text-slate-500">0字</span>
+          </div>
+          <textarea
+            id="group-memo-input"
+            rows="2"
+            class="mt-1 w-full rounded-2xl border border-stone-300 bg-white p-3 text-xs leading-relaxed text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 sm:text-sm"
+          ></textarea>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-4">
+          <button
+            type="button"
+            data-next-step="2"
+            class="next-step-btn rounded-2xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+          >
+            ← STEP 2へ戻る
+          </button>
+          <button
+            type="button"
+            data-next-step="4"
+            class="next-step-btn rounded-2xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-slate-800 sm:text-sm"
+          >
+            STEP 4へ進む →
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 4: 150-Character Summary + 4-Level Rubric -->
+      <section
+        id="step-panel-4"
+        role="tabpanel"
+        data-step-panel="4"
+        class="step-panel hidden rounded-3xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-6"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-extrabold tracking-wider text-white">
+              STEP 4
+            </span>
+            <span class="text-xs font-extrabold text-teal-800">
+              150字まとめ（{　}内 130〜170字・p.179資料根拠）＆ 4段階ルーブリック評価基準
+            </span>
+          </div>
+          <span class="text-[11px] font-bold text-slate-500">目安：{　}内 150字程度（130〜170字）</span>
+        </div>
+
+        <h2 class="mt-3 text-lg font-extrabold text-slate-900 sm:text-xl">
+          出店先と優先するサービスを、p.179の資料の根拠と結びつけてまとめよう
+        </h2>
+        <p class="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
+          STEP 2で選んだ市と最上位サービスが【　】に反映されます。{　}の部分を<strong>150字程度（130〜170字）</strong>で自分で入力し、教科書p.179の資料（資料1〜4）の根拠や「希少性」「効率と公正」「持続可能性」「社会的責任」などの見方・考え方・3つの視点と結びつけましょう。
+        </p>
+
+        <section class="mt-4 rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="final-200-input" class="block text-xs font-extrabold text-slate-900 sm:text-sm">
+              150字まとめ（{　}内を150字程度・130〜170字で記述）
+            </label>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="final-200-count" class="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-xs font-extrabold text-slate-800">
+                { }内 0字
+              </span>
+              <span id="final-full-count" class="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-teal-900">
+                全体 0字
+              </span>
+            </div>
+          </div>
+          <div id="final-blanks-count" class="mt-1.5 flex flex-wrap gap-1.5 text-[11px] font-bold text-slate-600"></div>
+
+          <!-- Framework Preview Box -->
+          <div class="mt-3 rounded-2xl border border-teal-200/80 bg-white p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-teal-900">
+                書き出し・結びの枠組み（前半・後半は固定、{}内だけ入力できます）
+              </span>
+              <button
+                type="button"
+                id="btn-set-basic-template"
+                class="rounded-xl border border-teal-700/30 bg-teal-50 px-2.5 py-1 text-[11px] font-extrabold text-teal-900 transition hover:bg-teal-100"
+              >
+                {}内を基本形にセット
+              </button>
+            </div>
+            <div
+              id="template-framework-preview"
+              class="mt-2.5 whitespace-pre-wrap rounded-xl bg-stone-50 p-3 text-xs leading-relaxed text-slate-800 sm:text-sm"
+            ></div>
+          </div>
+
+          <div class="mt-3 rounded-2xl border border-stone-300 bg-white p-3.5">
+            <div class="text-xs font-extrabold text-slate-900">
+              { } 内に入力する文（150字程度・130〜170字）
+            </div>
+            <div class="mt-2 rounded-xl border border-stone-200 bg-stone-50/80 p-3 text-xs leading-relaxed text-slate-900 sm:text-sm">
+              <span id="editor-prefix-fixed" class="select-none font-bold text-slate-700"></span>
+              <span class="select-none font-extrabold text-teal-800">{</span>
+              <textarea
+                id="final-200-input"
+                rows="4"
+                aria-label="{ } 内に入力する文"
+                class="my-1.5 w-full rounded-xl border border-teal-600/50 bg-white p-2.5 text-xs leading-relaxed text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 sm:text-sm"
+              ></textarea>
+              <span class="select-none font-extrabold text-teal-800">}</span>
+              <span id="editor-suffix-fixed" class="select-none font-bold text-slate-700"></span>
+            </div>
+          </div>
+          <p id="final-200-guide" class="mt-1.5 text-[11px] font-medium text-slate-500"></p>
+        </section>
+
+        <!-- 4-Level Rubric Table -->
+        <section class="mt-6 rounded-2xl border border-stone-200 bg-white p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900 sm:text-base">
+              4段階ルーブリック評価規準（A・B〇・B・C）
+            </h3>
+            <span class="text-[11px] font-bold text-slate-500">思考・判断・表現のみ ／ {　}内 150字程度（130〜170字）</span>
+          </div>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            ※グループでの交流は評価対象に含めません。Aの「つながりがはっきり書かれている」は、選んだ市やサービスの理由に資料1〜4の具体的な数字や事実が入り、「だから〜できる・必要だ」と理由のしくみがつながっている状態を指します。
+          </p>
+
+          <div class="mt-3 overflow-x-auto">
+            <table class="w-full min-w-[600px] border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-stone-200 bg-stone-100 text-slate-800">
+                  <th class="w-20 px-3 py-2.5 font-extrabold">段階</th>
+                  <th class="px-3 py-2.5 font-extrabold">思考・判断・表現（{　}内 150字程度・130〜170字）</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-200">
+                <tr class="bg-emerald-50/40">
+                  <td class="px-3 py-2.5 font-extrabold text-emerald-900">A</td>
+                  <td class="px-3 py-2.5 leading-relaxed text-slate-700">
+                    {　}内が130〜170字で書かれており、①選んだ市（A市・B市・C市）やダイヤモンドランキングの最上位（1〜5のサービス）を選んだ理由に教科書p.179の資料（1〜4）の具体的な数値や傾向が示され、②「希少性」「効率と公正」「持続可能性」「社会的責任」などの経済の見方・考え方や3つの視点（経営者・労働者・消費者）と「だから〜できる・必要だ」という理由のつながりがはっきり書かれている。
+                  </td>
+                </tr>
+                <tr class="bg-teal-50/40">
+                  <td class="px-3 py-2.5 font-extrabold text-teal-900">B〇</td>
+                  <td class="px-3 py-2.5 leading-relaxed text-slate-700">
+                    {　}内が130〜170字で書かれており、①教科書p.179の資料（1〜4）の根拠または②「希少性」「効率と公正」「持続可能性」「社会的責任」などの経済の見方・考え方や3つの視点（経営者・労働者・消費者）のどちらか1つについて、単なる言葉の出しっぱなしではなく「なぜそう言えるか」の理由とつながって書かれている。
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-extrabold text-slate-800">B</td>
+                  <td class="px-3 py-2.5 leading-relaxed text-slate-700">
+                    {　}内の字数が130〜170字からずれている、または選んだ市やサービスの理由は書かれているが、資料の根拠や経済の見方・考え方・視点とのつながりが弱い（言葉を出しただけ・一般的な理由にとどまる）。
+                  </td>
+                </tr>
+                <tr class="bg-stone-50">
+                  <td class="px-3 py-2.5 font-extrabold text-slate-600">C</td>
+                  <td class="px-3 py-2.5 leading-relaxed text-slate-600">
+                    出店先（A市・B市・C市）やサービス（1〜5）の選択・理由が書かれていない、単語や一言のみ、理由になっていない、または選んだ市・サービス・枠組みの記述どうしに矛盾がある。
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-4">
+          <button
+            type="button"
+            data-next-step="3"
+            class="next-step-btn rounded-2xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+          >
+            ← STEP 3へ戻る
+          </button>
+          <button
+            type="button"
+            data-next-step="card"
+            class="next-step-btn rounded-2xl bg-teal-800 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-teal-900 sm:text-sm"
+          >
+            提出カードを確認する →
+          </button>
+        </div>
+      </section>
+
+      <!-- Submission Card Section -->
+      <section
+        id="step-panel-card"
+        role="tabpanel"
+        data-step-panel="card"
+        class="step-panel hidden rounded-3xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-6"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="rounded-lg bg-teal-800 px-2.5 py-1 text-xs font-extrabold tracking-wider text-white">
+              提出カード
+            </span>
+            <h2 class="mt-2 text-lg font-extrabold text-slate-900 sm:text-xl">
+              あなたの企画・思考まとめカード
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-copy-card"
+              class="rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-extrabold text-slate-800 transition hover:bg-stone-200"
+            >
+              テキストをコピー
+            </button>
+            <button
+              type="button"
+              id="btn-save-image"
+              class="rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-teal-900"
+            >
+              画像として保存
+            </button>
+          </div>
+        </div>
+
+        <article class="mt-4 rounded-2xl border border-stone-200 bg-stone-50/70 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center gap-4 border-b border-stone-200 pb-3 text-xs font-bold text-slate-700">
+            <div>組：<span id="card-class" class="text-slate-900">—</span></div>
+            <div>出席番号：<span id="card-number" class="text-slate-900">—</span></div>
+            <div>氏名：<span id="card-name" class="text-slate-900">—</span></div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <section class="rounded-2xl border border-stone-200 bg-white p-3.5">
+              <h3 class="text-[11px] font-extrabold text-teal-800">改めて選んだ出店先</h3>
+              <div id="card-city" class="mt-1 text-sm font-extrabold text-slate-900">未選択</div>
+              <p id="card-city-reason" class="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-slate-700">（未記入）</p>
+            </section>
+
+            <section class="rounded-2xl border border-stone-200 bg-white p-3.5">
+              <h3 class="text-[11px] font-extrabold text-teal-800">ダイヤモンドランキング（最上位／後回し）</h3>
+              <div class="mt-1 text-xs font-extrabold text-slate-900">
+                最上位：<span id="card-top-service" class="text-amber-900">未選択</span>
+              </div>
+              <p id="card-top-reason" class="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-700">（未記入）</p>
+              <div class="mt-2.5 border-t border-stone-100 pt-2 text-xs font-extrabold text-slate-900">
+                後回し：<span id="card-bottom-service" class="text-slate-600">未選択</span>
+              </div>
+              <p id="card-bottom-reason" class="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-700">（未記入）</p>
+            </section>
+
+            <section class="rounded-2xl border border-stone-200 bg-white p-3.5 md:col-span-2">
+              <h3 class="text-[11px] font-extrabold text-teal-800">グループ交流（友達の選択・ダイヤ＆気づき）</h3>
+              <div id="card-friends-summary" class="mt-1.5 space-y-1 text-xs text-slate-700"></div>
+              <p id="card-group-memo" class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-slate-700">（未記入）</p>
+            </section>
+          </div>
+
+          <section class="mt-4 rounded-2xl border border-teal-200 bg-white p-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-teal-900">最終まとめ（{　}内 150字程度・p.179資料根拠）</h3>
+              <span id="card-final-200-len" class="text-xs font-bold text-slate-500">{ }内 0字</span>
+            </div>
+            <p id="card-final-200" class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-slate-900 sm:text-sm">
+              （未記入・{　}内を150字程度で記述）
+            </p>
+          </section>
+        </article>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-4">
+          <button
+            type="button"
+            data-next-step="4"
+            class="next-step-btn rounded-2xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+          >
+            ← STEP 4へ戻る
+          </button>
+          <button
+            type="button"
+            data-next-step="1"
+            class="next-step-btn rounded-2xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-800 transition hover:bg-stone-100"
+          >
+            STEP 1から確認する
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Five service choices (Items 1 to 5)
+      const SERVICE_LIST = [
+        {
+          id: 1,
+          shortTitle: 'デリバリー＆見守り',
+          title: '地域とをつなぐデリバリーサービス（高齢者見守りサービス含む）の拡充',
+          note: '少子高齢化や買い物困難者への対応・地域のつながりづくりと結びつきやすい。',
+          bgClass: 'bg-rose-100',
+          hoverBgClass: 'hover:bg-rose-200/80',
+          borderClass: 'border-rose-400',
+          badgeClass: 'bg-rose-700 text-white',
+          dotClass: 'bg-rose-500',
+        },
+        {
+          id: 2,
+          shortTitle: '地産地消＆イベント',
+          title: '地域の食材を生かした地産地消による商品開発＆イベント企画',
+          note: '地域の魅力や希少性を活かし、地域住民との交流や集客につなげやすい。',
+          bgClass: 'bg-amber-100',
+          hoverBgClass: 'hover:bg-amber-200/80',
+          borderClass: 'border-amber-400',
+          badgeClass: 'bg-amber-700 text-white',
+          dotClass: 'bg-amber-500',
+        },
+        {
+          id: 3,
+          shortTitle: 'SDGs・食品ロス対応',
+          title: '省エネや省資源、CO2排出量削減などSDGsや食品ロスへの対応',
+          note: '環境配慮や廃棄コスト低減など、長期的な持続可能性や社会的責任に関わりやすい。',
+          bgClass: 'bg-emerald-100',
+          hoverBgClass: 'hover:bg-emerald-200/80',
+          borderClass: 'border-emerald-400',
+          badgeClass: 'bg-emerald-700 text-white',
+          dotClass: 'bg-emerald-500',
+        },
+        {
+          id: 4,
+          shortTitle: 'セルフレジ・ロボット',
+          title: '労働の効率化、人手不足解消などのセルフレジ・無人レジや作業ロボットの導入',
+          note: '人手不足への対応や業務効率化に役立つ一方、対面での安心感や高齢者対応との両立も検討が必要。',
+          bgClass: 'bg-sky-100',
+          hoverBgClass: 'hover:bg-sky-200/80',
+          borderClass: 'border-sky-400',
+          badgeClass: 'bg-sky-700 text-white',
+          dotClass: 'bg-sky-500',
+        },
+        {
+          id: 5,
+          shortTitle: '他業種出店併設',
+          title: 'フィットネスやコインランドリーなど他業種の出店併設',
+          note: '待ち時間や日常習慣と組み合わせて来店動機を増やし、滞在価値や地域利便性を高めやすい。',
+          bgClass: 'bg-violet-100',
+          hoverBgClass: 'hover:bg-violet-200/80',
+          borderClass: 'border-violet-400',
+          badgeClass: 'bg-violet-700 text-white',
+          dotClass: 'bg-violet-500',
+        },
+      ];
+
+      // Reference examples for A, B, and C cities (STEP 1)
+      const CITY_EXAMPLES = {
+        A: {
+          title: 'A市：自然豊か・人口減少が進む地域（記入例）',
+          badge: '地域密着・持続可能性の視点例',
+          summary:
+            '高齢者や車を持たない住民が増える中、生活インフラとしての役割や「買い物困難者への対応」「見守り活動」などが重視されやすい地域です。',
+          owner: [
+            '競合店が少ないため、地域に根ざした常連客を確保しやすい一方で、商圏人口の減少にどう備えるかが課題になる。',
+            '配送コストや人件費を抑えつつ、長く続けられる持続可能な運営モデルを考える必要がある。',
+          ],
+          worker: [
+            '地域住民と顔なじみになりやすく、やりがいを感じやすい反面、少人数シフトでの業務負担が増えない工夫が必要。',
+            '配達や見守り対応を行う場合、勤務時間や安全面のルールが明確であることが大切。',
+          ],
+          consumer: [
+            '近くに店や交通手段が少ない高齢者にとって、日用品の購入や支払い・見守りが身近でできると安心につながる。',
+            'いつもの買い物とあわせて相談や用事を済ませられる利便性が求められる。',
+          ],
+        },
+        B: {
+          title: 'B市：工場・住宅混在・通勤通学や車利用が多い地域（記入例）',
+          badge: '効率と公正・時間帯別ニーズの視点例',
+          summary:
+            '朝夕の通勤・通学や昼休み、車での立ち寄りなど時間帯ごとの利用差が大きく、スピードや利便性、働きやすさのバランスが問われやすい地域です。',
+          owner: [
+            'ピーク時間帯の需要を確実に取り込みつつ、閑散時間帯のコストや在庫ロスをどう抑えるかが収益のポイントになる。',
+            '駐車場の動線やレジ回転率を高めることで、限られたスペースや人員を有効活用できる。',
+          ],
+          worker: [
+            '朝の通勤ラッシュや昼休みなど短時間に注文や会計が集中するため、レジや品出しの効率化が負担軽減につながる。',
+            'シフトごとの役割分担がはっきりしていると、忙しい時間帯でも落ち着いて対応しやすい。',
+          ],
+          consumer: [
+            '出勤・通学前や移動中に素早く買い物や支払い・受け取りができると、時間の節約になる。',
+            '車でも立ち寄りやすく、必要なものがすぐ見つかる分かりやすさが重視される。',
+          ],
+        },
+        C: {
+          title: 'C市：再開発が進み人通り・客数が見込める地域（記入例）',
+          badge: '差別化・社会的責任の視点例',
+          summary:
+            '多様な世代や来街者が集まり、店舗数や選択肢も多い地域のため、他店との違いや環境配慮・社会的責任などの姿勢が評価されやすいです。',
+          owner: [
+            '人通りが多い分、競合も多いため、独自の強みや地域・環境への取り組みで選ばれる理由をつくる必要がある。',
+            '大量廃棄や環境負荷を減らす工夫は、コスト管理と企業の信頼向上の両面につながる。',
+          ],
+          worker: [
+            '多様な客層や新しい設備・企画に関わる機会が多く、接客や業務改善の工夫を活かしやすい。',
+            '業務が増えすぎないよう、自動化できる作業と人が丁寧に対応すべき作業を整理することが大切。',
+          ],
+          consumer: [
+            '買い物や用事のついでに立ち寄りやすく、環境への配慮や安心感がある店舗に魅力を感じやすい。',
+            '混雑時でもスムーズに利用でき、自分の暮らしに合ったサービスを選べると満足度が高まる。',
+          ],
+        },
+      };
+
+      // Textbook p.179 Chart Datasets (faithful to textbook image)
+      const CHARTS = {
+        age: {
+          title: '資料1：コンビニエンスストアの年齢別の1日平均客数の推移（S社資料ほか・p.179）',
+          unit: '構成比（%）／1日平均客数（人）',
+          scaleMax: 100,
+          hintNote:
+            '1993年（936人）から2013年（1060人）にかけて増加し、2019年は1006人。2019年は50歳以上が37%を占め、日本の人口構成（50歳以上47.3%）とあわせて高齢化や顧客構成の変化を読み取れます。',
+          perspectives: ['持続可能性', '少子高齢化への対応', '希少性'],
+          bars: [
+            { label: '1993年（計936人）：20歳未満23%／20〜29歳37%／30〜39歳19%／40〜49歳11%／50歳以上10%', value: 100, display: '936人（100%）' },
+            { label: '2003年（計985人）：20歳未満12%／20〜29歳29%／30〜39歳22%／40〜49歳15%／50歳以上22%', value: 100, display: '985人（100%）' },
+            { label: '2013年（計1060人）：20歳未満10%／20〜29歳19%／30〜39歳21%／40〜49歳20%／50歳以上30%', value: 100, display: '1060人（100%）' },
+            { label: '2019年（計1006人）：20歳未満7%／20〜29歳17%／30〜39歳17%／40〜49歳22%／50歳以上37%', value: 100, display: '1006人（100%）' },
+            { label: '日本の人口構成 2019年（参考）：20歳未満16.7%／20〜29歳10.0%／30〜39歳11.3%／40〜49歳14.7%／50歳以上47.3%', value: 100, display: '100%' },
+          ],
+        },
+        used: {
+          title: '資料2：コンビニエンスストアでよく利用するサービス（p.179）',
+          unit: '利用割合（%）',
+          scaleMax: 60,
+          hintNote:
+            'お弁当やおにぎり、パンなど（47.7%）やトイレ（34.6%）、コンビニATM（27.2%）、公共料金の支払い（27.1%）など日常利用の割合をそのまま比較できます。',
+          perspectives: ['効率と公正', '需要と供給', '利潤の確保'],
+          bars: [
+            { label: 'お弁当やおにぎり、パンなど', value: 47.7, display: '47.7%' },
+            { label: 'トイレ', value: 34.6, display: '34.6%' },
+            { label: 'コンビニATM', value: 27.2, display: '27.2%' },
+            { label: '公共料金の支払い', value: 27.1, display: '27.1%' },
+            { label: '郵便ポスト、切手・はがき類', value: 24.4, display: '24.4%' },
+            { label: 'お菓子類、チルドデザート、アイスクリームなど', value: 23.1, display: '23.1%' },
+            { label: '飲み物（お酒以外）', value: 21.5, display: '21.5%' },
+            { label: 'レジ横のホットコーナーの調理品', value: 18.7, display: '18.7%' },
+            { label: 'コンビニコーヒー', value: 18.5, display: '18.5%' },
+          ],
+        },
+        needed: {
+          title: '資料3：コンビニエンスストアにないと困るサービス（p.179）',
+          unit: '回答割合（%）',
+          scaleMax: 50,
+          hintNote:
+            'ATM（現金自動預け払い機）（33.9%）や公共料金・国民年金や税金・その他支払い（32.9%）が高く、生活インフラとしての重要性を読み取れます。',
+          perspectives: ['希少性', '生活の維持・向上', '持続可能性'],
+          bars: [
+            { label: 'ATM（現金自動預け払い機）', value: 33.9, display: '33.9%' },
+            { label: '公共料金・国民年金や税金・その他支払い', value: 32.9, display: '32.9%' },
+            { label: 'コピー・ファックスサービス', value: 20.8, display: '20.8%' },
+            { label: '切手・はがき・印紙', value: 19.8, display: '19.8%' },
+            { label: 'ゆうパック・宅配便', value: 18.6, display: '18.6%' },
+            { label: '映画・コンサート、スポーツなどのチケット購入', value: 13.6, display: '13.6%' },
+            { label: 'ネットで購入した商品の代金支払い', value: 13.6, display: '13.6%' },
+          ],
+        },
+        social: {
+          title: '資料4：コンビニエンスストアに期待する社会的責任（経済産業省・p.179）',
+          unit: '期待割合（%）',
+          scaleMax: 60,
+          hintNote:
+            '災害対応機能（51.0%）、防犯機能（41.9%）、買い物困難者への対応（34.6%）、行政サービスの提供（31.6%）、高齢者や児童への対応（見守り活動など）（28.9%）など全項目を掲載しています。',
+          perspectives: ['企業の社会的責任', '持続可能性', '効率と公正'],
+          bars: [
+            { label: '災害対応機能', value: 51.0, display: '51.0%' },
+            { label: '防犯機能', value: 41.9, display: '41.9%' },
+            { label: '買い物困難者への対応', value: 34.6, display: '34.6%' },
+            { label: '行政サービスの提供', value: 31.6, display: '31.6%' },
+            { label: '高齢者や児童への対応（見守り活動など）', value: 28.9, display: '28.9%' },
+            { label: '地域の行事や活動への参加', value: 6.1, display: '6.1%' },
+            { label: 'その他', value: 0.3, display: '0.3%' },
+            { label: '該当するものはない', value: 15.9, display: '15.9%' },
+          ],
+        },
+      };
+
+      // Default { } inner template and fixed suffix
+      const DEFAULT_MIDDLE_TEMPLATE =
+        'その理由として、（　　　　　　　　　　　　）。また、（　　　　　　）。そして利潤追求だけでなく（　　　　　）も大切にすることで、';
+      const SUFFIX_FIXED_TEXT = '長く愛される店舗として持続可能性を高められると考える。';
+
+      // STEP 2 provided textbook chart image filenames & exact textbook data fallback
+      const STEP2_REFERENCE_IMAGES = [
+        { canvasId: 'step2-img-canvas-1', chartKey: 'age', src: 'image_979903.png', label: '資料1' },
+        { canvasId: 'step2-img-canvas-2', chartKey: 'used', src: 'image_979984.png', label: '資料2' },
+        { canvasId: 'step2-img-canvas-3', chartKey: 'needed', src: 'image_979c48.png', label: '資料3' },
+        { canvasId: 'step2-img-canvas-4', chartKey: 'social', src: 'image_979c69.png', label: '資料4' },
+      ];
+
+      const TAB_CHART_IMAGE_MAP = {
+        age: { src: 'image_979903.png', label: '資料1' },
+        used: { src: 'image_979984.png', label: '資料2' },
+        needed: { src: 'image_979c48.png', label: '資料3' },
+        social: { src: 'image_979c69.png', label: '資料4' },
+      };
+
+      const AGE_STACK_ROWS = [
+        {
+          section: '■1日平均客数の推移（人）',
+          year: '1993年',
+          total: '936',
+          segments: [
+            { label: '20歳未満', value: 23, text: '23%', color: '#fef08a' },
+            { label: '20〜29歳', value: 37, text: '37', color: '#bae6fd' },
+            { label: '30〜39歳', value: 19, text: '19', color: '#fecdd3' },
+            { label: '40〜49歳', value: 11, text: '11', color: '#bbf7d0' },
+            { label: '50歳以上', value: 10, text: '10', color: '#fed7aa' },
+          ],
+        },
+        {
+          year: '2003年',
+          total: '985',
+          segments: [
+            { value: 12, text: '12', color: '#fef08a' },
+            { value: 29, text: '29', color: '#bae6fd' },
+            { value: 22, text: '22', color: '#fecdd3' },
+            { value: 15, text: '15', color: '#bbf7d0' },
+            { value: 22, text: '22', color: '#fed7aa' },
+          ],
+        },
+        {
+          year: '2013年',
+          total: '1060',
+          segments: [
+            { value: 10, text: '10', color: '#fef08a' },
+            { value: 19, text: '19', color: '#bae6fd' },
+            { value: 21, text: '21', color: '#fecdd3' },
+            { value: 20, text: '20', color: '#bbf7d0' },
+            { value: 30, text: '30', color: '#fed7aa' },
+          ],
+        },
+        {
+          year: '2019年',
+          total: '1006',
+          segments: [
+            { value: 7, text: '7', color: '#fef08a' },
+            { value: 17, text: '17', color: '#bae6fd' },
+            { value: 17, text: '17', color: '#fecdd3' },
+            { value: 22, text: '22', color: '#bbf7d0' },
+            { value: 37, text: '37', color: '#fed7aa' },
+          ],
+        },
+        {
+          section: '■日本の人口構成（参考）',
+          year: '2019年',
+          total: '',
+          segments: [
+            { value: 16.7, text: '16.7', color: '#fef08a' },
+            { value: 10.0, text: '10.0', color: '#bae6fd' },
+            { value: 11.3, text: '11.3', color: '#fecdd3' },
+            { value: 14.7, text: '14.7', color: '#bbf7d0' },
+            { value: 47.3, text: '47.3', color: '#fed7aa' },
+          ],
+        },
+      ];
+
+      function getEl(id) {
+        return document.getElementById(id);
+      }
+
+      const els = {
+        toast: getEl('toast-banner'),
+        slideGhost: getEl('floating-slide-ghost'),
+        classInput: getEl('input-class'),
+        numberInput: getEl('input-number'),
+        nameInput: getEl('input-name'),
+
+        cityExampleTitle: getEl('city-example-title'),
+        cityExampleBadge: getEl('city-example-badge'),
+        cityExampleSummary: getEl('city-example-summary'),
+        cityExampleOwner: getEl('city-example-owner'),
+        cityExampleWorker: getEl('city-example-worker'),
+        cityExampleConsumer: getEl('city-example-consumer'),
+
+        citySelect: getEl('select-city'),
+        cityReasonInput: getEl('city-reason-input'),
+        cityReasonCount: getEl('city-reason-count'),
+
+        chartTitle: getEl('chart-title'),
+        chartUnit: getEl('chart-unit'),
+        chartBars: getEl('chart-bars'),
+        chartHintNote: getEl('chart-hint-note'),
+        chartPerspectives: getEl('chart-perspectives'),
+
+        serviceBank: getEl('service-bank'),
+        diamondTop: getEl('diamond-slot-top'),
+        diamondMid: getEl('diamond-slot-mid'),
+        diamondBottom: getEl('diamond-slot-bottom'),
+        btnClearDiamond: getEl('btn-clear-diamond'),
+        topReasonInput: getEl('top-reason-input'),
+        topReasonCount: getEl('top-reason-count'),
+        bottomReasonInput: getEl('bottom-reason-input'),
+        bottomReasonCount: getEl('bottom-reason-count'),
+
+        friendAName: getEl('friend-a-name'),
+        friendACity: getEl('friend-a-city'),
+        friendATop: getEl('friend-a-top'),
+        friendABottom: getEl('friend-a-bottom'),
+        friendBName: getEl('friend-b-name'),
+        friendBCity: getEl('friend-b-city'),
+        friendBTop: getEl('friend-b-top'),
+        friendBBottom: getEl('friend-b-bottom'),
+        friendCName: getEl('friend-c-name'),
+        friendCCity: getEl('friend-c-city'),
+        friendCTop: getEl('friend-c-top'),
+        friendCBottom: getEl('friend-c-bottom'),
+        btnAddFriendC: getEl('btn-add-friend-c'),
+        btnRemoveFriendC: getEl('btn-remove-friend-c'),
+        friendCPlaceholder: getEl('friend-c-placeholder'),
+        friendCFields: getEl('friend-c-fields'),
+        step3MyName: getEl('step3-my-name'),
+        step3MyCity: getEl('step3-my-city'),
+        step3MyTop: getEl('step3-my-top'),
+        step3MyBottom: getEl('step3-my-bottom'),
+        groupMemoInput: getEl('group-memo-input'),
+        groupMemoCount: getEl('group-memo-count'),
+
+        final200Input: getEl('final-200-input'),
+        final200Count: getEl('final-200-count'),
+        final200Guide: getEl('final-200-guide'),
+        frameworkPreview: getEl('template-framework-preview'),
+        btnSetBasicTemplate: getEl('btn-set-basic-template'),
+        editorPrefixFixed: getEl('editor-prefix-fixed'),
+        editorSuffixFixed: getEl('editor-suffix-fixed'),
+
+        cardClass: getEl('card-class'),
+        cardNumber: getEl('card-number'),
+        cardName: getEl('card-name'),
+        cardCity: getEl('card-city'),
+        cardCityReason: getEl('card-city-reason'),
+        cardTopService: getEl('card-top-service'),
+        cardTopReason: getEl('card-top-reason'),
+        cardBottomService: getEl('card-bottom-service'),
+        cardBottomReason: getEl('card-bottom-reason'),
+        cardFriendsSummary: getEl('card-friends-summary'),
+        cardGroupMemo: getEl('card-group-memo'),
+        cardFinal200: getEl('card-final-200'),
+        cardFinal200Len: getEl('card-final-200-len'),
+        finalFullCount: getEl('final-full-count'),
+        finalBlanksCount: getEl('final-blanks-count'),
+
+        btnCopyCard: getEl('btn-copy-card'),
+        btnSaveImage: getEl('btn-save-image'),
+        btnResetAll: getEl('btn-reset-all'),
+      };
+
+      const state = {
+        finalSummaryInner: '',
+      };
+
+      const diamond = {
+        top: null,
+        mid: [],
+        bottom: null,
+      };
+
+      let targetSlot = 'top';
+      let activeChartKey = 'age';
+      let activeCityExample = 'A';
+      let activeStepTab = '1';
+      let friendCEnabled = false;
+      let toastTimer = null;
+      let resetArmed = false;
+      let resetArmTimer = null;
+
+      const slideState = {
+        active: false,
+        moved: false,
+        serviceId: null,
+        startX: 0,
+        startY: 0,
+        hoverSlot: null,
+      };
+
+      function showToast(message) {
+        try {
+          if (!els.toast) return;
+          els.toast.textContent = message;
+          els.toast.classList.remove('hidden');
+          if (toastTimer) {
+            window.clearTimeout(toastTimer);
+          }
+          toastTimer = window.setTimeout(() => {
+            if (els.toast) {
+              els.toast.classList.add('hidden');
+            }
+          }, 2600);
+        } catch (_) {
+          // Ignore toast errors
+        }
+      }
+
+      function saveState() {
+        try {
+          if (els.final200Input) {
+            state.finalSummaryInner = els.final200Input.value;
+          }
+        } catch (_) {
+          // Ignore state save errors
+        }
+      }
+
+      function getServiceById(id) {
+        if (typeof id !== 'number') return null;
+        return SERVICE_LIST.find((item) => item.id === id) || null;
+      }
+
+      function getPlacementLabel(serviceId) {
+        if (diamond.top === serviceId) return '最上位';
+        if (diamond.mid.includes(serviceId)) return '中位';
+        if (diamond.bottom === serviceId) return '後回し';
+        return '';
+      }
+
+      function getServiceByLabel(labelText) {
+        if (!labelText) return null;
+        const trimmed = String(labelText).trim();
+        const leadingMatch = trimmed.match(/^([1-5])\b/);
+        if (leadingMatch) {
+          return getServiceById(Number(leadingMatch[1]));
+        }
+        return SERVICE_LIST.find((svc) => trimmed.includes(svc.shortTitle) || trimmed.includes(svc.title)) || null;
+      }
+
+      function getPrefixFixedText() {
+        const cityVal = els.citySelect && els.citySelect.value ? `${els.citySelect.value}市` : '【　市】';
+        const topSvc = getServiceById(diamond.top);
+        const topLabel = topSvc ? `【${topSvc.id} ${topSvc.shortTitle}】` : '【　　　】';
+        return `私は${cityVal}に出店し、長く愛されるお店にするために、${topLabel}を優先する。`;
+      }
+
+      function getCountableFinal200Text(rawText) {
+        const text = typeof rawText === 'string' ? rawText : '';
+        const braceMatch = text.match(/^\{([\s\S]*?)\}$/);
+        return braceMatch ? braceMatch[1] : text;
+      }
+
+      function buildFullSummaryText(middleRawText) {
+        const raw = typeof middleRawText === 'string' ? middleRawText : '';
+        const match = raw.match(/^\{([\s\S]*?)\}$/);
+        const middle = match ? match[1] : raw;
+        return `${getPrefixFixedText()}{${middle}}${SUFFIX_FIXED_TEXT}`;
+      }
+
+      function removeServiceFromDiamond(serviceId) {
+        if (diamond.top === serviceId) {
+          diamond.top = null;
+        }
+        diamond.mid = diamond.mid.filter((id) => id !== serviceId);
+        if (diamond.bottom === serviceId) {
+          diamond.bottom = null;
+        }
+      }
+
+      function placeServiceInSpecificSlot(serviceId, slot) {
+        try {
+          const svc = getServiceById(serviceId);
+          if (!svc) return;
+          if (slot !== 'top' && slot !== 'mid' && slot !== 'bottom') return;
+
+          if (slot === 'top' && diamond.top === serviceId) {
+            diamond.top = null;
+            syncAll();
+            return;
+          }
+          if (slot === 'mid' && diamond.mid.includes(serviceId)) {
+            diamond.mid = diamond.mid.filter((id) => id !== serviceId);
+            syncAll();
+            return;
+          }
+          if (slot === 'bottom' && diamond.bottom === serviceId) {
+            diamond.bottom = null;
+            syncAll();
+            return;
+          }
+
+          removeServiceFromDiamond(serviceId);
+
+          if (slot === 'top') {
+            diamond.top = serviceId;
+          } else if (slot === 'mid') {
+            if (diamond.mid.length >= 3) {
+              diamond.mid.shift();
+            }
+            diamond.mid.push(serviceId);
+          } else if (slot === 'bottom') {
+            diamond.bottom = serviceId;
+          }
+
+          syncAll();
+        } catch (err) {
+          console.error('Place service in slot error:', err);
+        }
+      }
+
+      function assignServiceToSlot(serviceId) {
+        placeServiceInSpecificSlot(serviceId, targetSlot);
+      }
+
+      function getDropSlotFromPoint(clientX, clientY) {
+        const targets = document.querySelectorAll('.diamond-drop-target');
+        for (let i = 0; i < targets.length; i += 1) {
+          const el = targets[i];
+          const rect = el.getBoundingClientRect();
+          if (
+            clientX >= rect.left &&
+            clientX <= rect.right &&
+            clientY >= rect.top &&
+            clientY <= rect.bottom
+          ) {
+            return el.getAttribute('data-drop-slot');
+          }
+        }
+        return null;
+      }
+
+      function updateDropTargetHighlights(hoverSlot) {
+        document.querySelectorAll('.diamond-drop-target').forEach((el) => {
+          const s = el.getAttribute('data-drop-slot');
+          if (hoverSlot && s === hoverSlot) {
+            el.classList.add('is-drag-over');
+          } else {
+            el.classList.remove('is-drag-over');
+          }
+        });
+      }
+
+      function hideFloatingGhost() {
+        if (els.slideGhost) {
+          els.slideGhost.classList.add('hidden');
+          els.slideGhost.textContent = '';
+        }
+      }
+
+      function showFloatingGhost(serviceId, clientX, clientY) {
+        const svc = getServiceById(serviceId);
+        if (!svc || !els.slideGhost) return;
+        els.slideGhost.textContent = `${svc.id} ${svc.shortTitle}`;
+        els.slideGhost.className = `flex w-56 items-center gap-2 rounded-2xl border-2 ${svc.borderClass} ${svc.bgClass} px-3.5 py-2.5 text-xs font-extrabold text-slate-900 shadow-2xl`;
+        els.slideGhost.style.left = `${clientX}px`;
+        els.slideGhost.style.top = `${clientY}px`;
+      }
+
+      function attachSlideCardEvents(cardEl, serviceId) {
+        cardEl.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          slideState.active = true;
+          slideState.moved = false;
+          slideState.serviceId = serviceId;
+          slideState.startX = e.clientX;
+          slideState.startY = e.clientY;
+          slideState.hoverSlot = null;
+        });
+      }
+
+      document.addEventListener('pointermove', (e) => {
+        if (!slideState.active || slideState.serviceId === null) return;
+        const dx = e.clientX - slideState.startX;
+        const dy = e.clientY - slideState.startY;
+        if (!slideState.moved && Math.hypot(dx, dy) > 6) {
+          slideState.moved = true;
+          showFloatingGhost(slideState.serviceId, e.clientX, e.clientY);
+        }
+        if (slideState.moved) {
+          if (els.slideGhost) {
+            els.slideGhost.style.left = `${e.clientX}px`;
+            els.slideGhost.style.top = `${e.clientY}px`;
+          }
+          const slot = getDropSlotFromPoint(e.clientX, e.clientY);
+          slideState.hoverSlot = slot;
+          updateDropTargetHighlights(slot);
+        }
+      });
+
+      document.addEventListener('pointerup', (e) => {
+        if (!slideState.active) return;
+        const svcId = slideState.serviceId;
+        const wasMoved = slideState.moved;
+        const dropSlot = wasMoved ? getDropSlotFromPoint(e.clientX, e.clientY) : null;
+
+        slideState.active = false;
+        slideState.moved = false;
+        slideState.serviceId = null;
+        slideState.hoverSlot = null;
+        hideFloatingGhost();
+        updateDropTargetHighlights(null);
+
+        if (svcId === null) return;
+        if (wasMoved) {
+          if (dropSlot) {
+            placeServiceInSpecificSlot(svcId, dropSlot);
+          }
+        } else {
+          assignServiceToSlot(svcId);
+        }
+      });
+
+      document.addEventListener('pointercancel', () => {
+        slideState.active = false;
+        slideState.moved = false;
+        slideState.serviceId = null;
+        slideState.hoverSlot = null;
+        hideFloatingGhost();
+        updateDropTargetHighlights(null);
+      });
+
+      function setActiveStepTab(stepId, shouldScroll) {
+        try {
+          if (!stepId) return;
+          activeStepTab = String(stepId);
+
+          document.querySelectorAll('.step-tab-btn').forEach((btn) => {
+            const isSelected = btn.getAttribute('data-step-tab') === activeStepTab;
+            btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          });
+
+          document.querySelectorAll('.step-panel').forEach((panel) => {
+            const panelStep = panel.getAttribute('data-step-panel');
+            if (panelStep === activeStepTab) {
+              panel.classList.remove('hidden');
+            } else {
+              panel.classList.add('hidden');
+            }
+          });
+
+          if (activeStepTab === '2') {
+            initStep2ReferenceImages();
+            renderChart();
+          } else if (activeStepTab === 'card') {
+            renderSubmissionCard();
+          }
+
+          if (shouldScroll) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        } catch (err) {
+          console.error('Set active step tab error:', err);
+        }
+      }
+
+      function renderCityExample() {
+        try {
+          const ex = CITY_EXAMPLES[activeCityExample] || CITY_EXAMPLES.A;
+
+          document.querySelectorAll('.city-example-btn').forEach((btn) => {
+            const pressed = btn.getAttribute('data-city-example') === activeCityExample;
+            btn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+          });
+
+          if (els.cityExampleTitle) els.cityExampleTitle.textContent = ex.title;
+          if (els.cityExampleBadge) els.cityExampleBadge.textContent = ex.badge;
+          if (els.cityExampleSummary) els.cityExampleSummary.textContent = ex.summary;
+
+          const fillList = (ulEl, items) => {
+            if (!ulEl) return;
+            ulEl.textContent = '';
+            items.forEach((txt) => {
+              const li = document.createElement('li');
+              li.textContent = txt;
+              ulEl.appendChild(li);
+            });
+          };
+
+          fillList(els.cityExampleOwner, ex.owner);
+          fillList(els.cityExampleWorker, ex.worker);
+          fillList(els.cityExampleConsumer, ex.consumer);
+        } catch (err) {
+          console.error('Render city example error:', err);
+        }
+      }
+
+      // Draw provided STEP 2 reference images or faithful textbook charts onto responsive canvases
+      const loadedStep2Images = new Map();
+
+      function drawAgeStackedChart(ctx, canvas, width) {
+        const padLeft = 64;
+        const padRight = 46;
+        const rowHeight = 28;
+        const gapY = 12;
+        let cursorY = 14;
+
+        const totalHeight = 325;
+        canvas.width = width;
+        canvas.height = totalHeight;
+
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillRect(0, 0, width, totalHeight);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(10, 10, width - 20, totalHeight - 20);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(10, 10, width - 20, totalHeight - 20);
+
+        const barAreaLeft = padLeft + 12;
+        const barAreaWidth = Math.max(120, width - barAreaLeft - padRight - 14);
+        const ageHeaders = [
+          { text: '20歳未満', centerRatio: 0.115 },
+          { text: '20〜29歳', centerRatio: 0.415 },
+          { text: '30〜39歳', centerRatio: 0.695 },
+          { text: '40〜49歳', centerRatio: 0.845 },
+          { text: '50歳以上', centerRatio: 0.95 },
+        ];
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 12px "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('■1日平均客数の推移（人）', 20, cursorY);
+        cursorY += 18;
+
+        ctx.font = '700 11px "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ageHeaders.forEach((h) => {
+          const hx = barAreaLeft + barAreaWidth * h.centerRatio;
+          ctx.fillText(h.text, hx, cursorY);
+          ctx.fillText('↓', hx, cursorY + 11);
+        });
+        cursorY += 25;
+
+        const barCentersPerRow = [];
+
+        AGE_STACK_ROWS.forEach((row, idx) => {
+          if (row.section && idx > 0) {
+            cursorY += 8;
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '800 12px "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(row.section, 20, cursorY);
+            cursorY += 20;
+          }
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '700 12px "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(row.year, 18, cursorY + rowHeight / 2);
+
+          let x = barAreaLeft;
+          const centers = [];
+          row.segments.forEach((seg, sIdx) => {
+            const w = (seg.value / 100) * barAreaWidth;
+            ctx.fillStyle = seg.color;
+            ctx.fillRect(x, cursorY, w, rowHeight);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, cursorY, w, rowHeight);
+
+            const labelText = idx === 0 && sIdx === 0 ? '23%' : seg.text;
+            if (w >= 16) {
+              ctx.fillStyle = '#0f172a';
+              ctx.font = '700 11px "Noto Sans JP", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(labelText, x + w / 2, cursorY + rowHeight / 2 + 0.5);
+            }
+            centers.push(x + w / 2);
+            x += w;
+          });
+          barCentersPerRow.push({ y: cursorY, centers });
+
+          if (row.total) {
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 12px "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(row.total, barAreaLeft + barAreaWidth + 8, cursorY + rowHeight / 2);
+          }
+
+          cursorY += rowHeight + gapY;
+        });
+
+        // Connecting guide lines between 1993-2019 rows
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 0.8;
+        for (let r = 0; r < 3; r += 1) {
+          const topRow = barCentersPerRow[r];
+          const botRow = barCentersPerRow[r + 1];
+          for (let c = 1; c < topRow.centers.length; c += 1) {
+            ctx.beginPath();
+            ctx.moveTo(topRow.centers[c], topRow.y + rowHeight);
+            ctx.lineTo(botRow.centers[c], botRow.y);
+            ctx.stroke();
+          }
+        }
+
+        // Bottom axis (0 - 100%)
+        const axisY = cursorY - 2;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(barAreaLeft, axisY);
+        ctx.lineTo(barAreaLeft + barAreaWidth, axisY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 11px "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        [0, 20, 40, 60, 80, 100].forEach((tick) => {
+          const tx = barAreaLeft + (tick / 100) * barAreaWidth;
+          ctx.beginPath();
+          ctx.moveTo(tx, axisY);
+          ctx.lineTo(tx, axisY + 4);
+          ctx.stroke();
+          ctx.fillText(tick === 100 ? '100%' : String(tick), tx, axisY + 6);
+        });
+      }
+
+      function drawBarChartFallback(ctx, canvas, width, chartKey) {
+        const chart = CHARTS[chartKey] || CHARTS.used;
+        const bars = chart.bars;
+        const scaleMax = chart.scaleMax || 60;
+        const rowH = 30;
+        const gap = 8;
+        const topPad = 18;
+        const bottomPad = 32;
+        const totalHeight = topPad + bars.length * (rowH + gap) + bottomPad;
+
+        canvas.width = width;
+        canvas.height = totalHeight;
+
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillRect(0, 0, width, totalHeight);
+
+        const labelColWidth = Math.min(220, Math.max(130, Math.round(width * 0.36)));
+        const plotLeft = labelColWidth + 14;
+        const plotRight = width - 22;
+        const plotWidth = Math.max(100, plotRight - plotLeft);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(plotLeft, topPad - 6, plotWidth, bars.length * (rowH + gap) + 8);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(plotLeft, topPad - 6, plotWidth, bars.length * (rowH + gap) + 8);
+
+        bars.forEach((b, idx) => {
+          const y = topPad + idx * (rowH + gap);
+          const barW = Math.max(1, (b.value / scaleMax) * plotWidth);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '700 11px "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          const shortLabel = b.label.length > 22 ? `${b.label.slice(0, 21)}…` : b.label;
+          ctx.fillText(shortLabel, plotLeft - 8, y + rowH / 2);
+
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(plotLeft, y + 4, barW, rowH - 8);
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(plotLeft, y + 4, barW, rowH - 8);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '800 11px "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(b.display, plotLeft + barW + 6, y + rowH / 2);
+        });
+
+        const axisY = topPad + bars.length * (rowH + gap) + 2;
+        ctx.strokeStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(plotLeft, axisY);
+        ctx.lineTo(plotRight, axisY);
+        ctx.stroke();
+
+        const step = scaleMax === 50 ? 10 : 10;
+        ctx.font = '700 11px "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let v = 0; v <= scaleMax; v += step) {
+          const x = plotLeft + (v / scaleMax) * plotWidth;
+          ctx.beginPath();
+          ctx.moveTo(x, axisY);
+          ctx.lineTo(x, axisY + 4);
+          ctx.stroke();
+          ctx.fillText(v === scaleMax ? `${v}%` : String(v), x, axisY + 6);
+        }
+      }
+
+      function drawStep2ImageToCanvas(canvas, img, label, chartKey) {
+        try {
+          if (!canvas) return;
+          const parentWidth = canvas.parentElement ? canvas.parentElement.clientWidth - 4 : 480;
+          const targetWidth = Math.max(240, Math.min(900, parentWidth));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          if (img && img.complete && img.naturalWidth > 0) {
+            const ratio = img.naturalHeight / img.naturalWidth;
+            const targetHeight = Math.max(120, Math.round(targetWidth * ratio));
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
+            ctx.clearRect(0, 0, targetWidth, targetHeight);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, targetWidth, targetHeight);
+            ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+            return;
+          }
+
+          if (chartKey === 'age') {
+            drawAgeStackedChart(ctx, canvas, targetWidth);
+          } else {
+            drawBarChartFallback(ctx, canvas, targetWidth, chartKey || 'used');
+          }
+        } catch (err) {
+          console.error('STEP 2 canvas draw error:', err);
+        }
+      }
+
+      function initStep2ReferenceImages() {
+        STEP2_REFERENCE_IMAGES.forEach((item) => {
+          const canvas = getEl(item.canvasId);
+          if (!canvas) return;
+          drawStep2ImageToCanvas(canvas, null, item.label, item.chartKey);
+
+          const img = new Image();
+          img.onload = () => {
+            loadedStep2Images.set(item.canvasId, img);
+            drawStep2ImageToCanvas(canvas, img, item.label, item.chartKey);
+          };
+          img.onerror = () => {
+            drawStep2ImageToCanvas(canvas, null, item.label, item.chartKey);
+          };
+          img.src = item.src;
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        STEP2_REFERENCE_IMAGES.forEach((item) => {
+          const canvas = getEl(item.canvasId);
+          const img = loadedStep2Images.get(item.canvasId) || null;
+          drawStep2ImageToCanvas(canvas, img, item.label, item.chartKey);
+        });
+        renderChart();
+      });
+
+      const loadedTabChartImages = new Map();
+
+      function renderChart() {
+        try {
+          const chart = CHARTS[activeChartKey] || CHARTS.age;
+
+          document.querySelectorAll('.chart-tab').forEach((tab) => {
+            const selected = tab.getAttribute('data-chart') === activeChartKey;
+            tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+          });
+
+          if (els.chartTitle) els.chartTitle.textContent = chart.title;
+          if (els.chartUnit) els.chartUnit.textContent = chart.unit;
+          if (els.chartHintNote) els.chartHintNote.textContent = chart.hintNote;
+
+          const tabCanvas = getEl('step2-tab-chart-canvas');
+          const imgInfo = TAB_CHART_IMAGE_MAP[activeChartKey] || TAB_CHART_IMAGE_MAP.age;
+          if (tabCanvas && imgInfo) {
+            const targetKey = activeChartKey;
+            const cachedImg = loadedTabChartImages.get(targetKey) || null;
+            drawStep2ImageToCanvas(tabCanvas, cachedImg, imgInfo.label, targetKey);
+            if (!cachedImg) {
+              const img = new Image();
+              img.onload = () => {
+                loadedTabChartImages.set(targetKey, img);
+                if (activeChartKey === targetKey) {
+                  drawStep2ImageToCanvas(tabCanvas, img, imgInfo.label, targetKey);
+                }
+              };
+              img.onerror = () => {
+                if (activeChartKey === targetKey) {
+                  drawStep2ImageToCanvas(tabCanvas, null, imgInfo.label, targetKey);
+                }
+              };
+              img.src = imgInfo.src;
+            }
+          }
+
+          if (els.chartPerspectives) {
+            els.chartPerspectives.textContent = '';
+            chart.perspectives.forEach((tag) => {
+              const badge = document.createElement('span');
+              badge.className = 'rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-900';
+              badge.textContent = tag;
+              els.chartPerspectives.appendChild(badge);
+            });
+          }
+        } catch (err) {
+          console.error('Chart render error:', err);
+        }
+      }
+
+      function renderDiamondSlots() {
+        try {
+          document.querySelectorAll('.slot-select-btn').forEach((btn) => {
+            const s = btn.getAttribute('data-slot');
+            const isActive = s === targetSlot;
+            btn.className = isActive
+              ? 'slot-select-btn rounded-xl border border-teal-800 bg-teal-800 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm transition'
+              : 'slot-select-btn rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 transition hover:bg-stone-100';
+          });
+
+          const legendEl = getEl('service-color-legend');
+          if (legendEl) {
+            legendEl.textContent = '';
+            const prefix = document.createElement('span');
+            prefix.className = 'text-slate-600';
+            prefix.textContent = '項目の色分け：';
+            legendEl.appendChild(prefix);
+
+            SERVICE_LIST.forEach((svc) => {
+              const item = document.createElement('span');
+              item.className = `inline-flex items-center gap-1.5 rounded-lg border ${svc.borderClass} ${svc.bgClass} px-2 py-0.5 text-[11px] font-extrabold text-slate-900`;
+              const dot = document.createElement('span');
+              dot.className = `h-2.5 w-2.5 rounded-full ${svc.dotClass}`;
+              const label = document.createElement('span');
+              label.textContent = `${svc.id} ${svc.shortTitle}`;
+              item.appendChild(dot);
+              item.appendChild(label);
+              legendEl.appendChild(item);
+            });
+          }
+
+          if (els.serviceBank) {
+            els.serviceBank.textContent = '';
+            SERVICE_LIST.forEach((svc) => {
+              const placedLabel = getPlacementLabel(svc.id);
+              const cardBtn = document.createElement('div');
+              cardBtn.setAttribute('role', 'button');
+              cardBtn.setAttribute('tabindex', '0');
+              cardBtn.className = placedLabel
+                ? `service-slide-card cursor-grab active:cursor-grabbing flex flex-col justify-between rounded-2xl border-2 ${svc.borderClass} ${svc.bgClass} ${svc.hoverBgClass} p-3 text-left shadow-sm transition`
+                : `service-slide-card cursor-grab active:cursor-grabbing flex flex-col justify-between rounded-2xl border ${svc.borderClass} ${svc.bgClass} ${svc.hoverBgClass} p-3 text-left transition`;
+
+              const topRow = document.createElement('div');
+              topRow.className = 'flex items-center justify-between gap-1';
+
+              const numBadge = document.createElement('span');
+              numBadge.className = `inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold ${svc.badgeClass}`;
+              numBadge.textContent = String(svc.id);
+
+              const stateBadge = document.createElement('span');
+              if (placedLabel) {
+                stateBadge.className = 'shrink-0 whitespace-nowrap rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-extrabold text-white';
+                stateBadge.textContent = placedLabel;
+              } else {
+                stateBadge.className = 'text-[10px] font-bold text-slate-600';
+                stateBadge.textContent = 'スライド／タップ';
+              }
+
+              topRow.appendChild(numBadge);
+              topRow.appendChild(stateBadge);
+
+              const titleEl = document.createElement('div');
+              titleEl.className = 'mt-2 text-xs font-extrabold leading-snug text-slate-900';
+              titleEl.textContent = svc.title;
+
+              const noteEl = document.createElement('p');
+              noteEl.className = 'mt-1 text-[11px] leading-normal text-slate-600';
+              noteEl.textContent = svc.note;
+
+              cardBtn.appendChild(topRow);
+              cardBtn.appendChild(titleEl);
+              cardBtn.appendChild(noteEl);
+
+              cardBtn.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter' || ev.key === ' ') {
+                  ev.preventDefault();
+                  assignServiceToSlot(svc.id);
+                }
+              });
+
+              attachSlideCardEvents(cardBtn, svc.id);
+              els.serviceBank.appendChild(cardBtn);
+            });
+          }
+
+          if (els.diamondTop) {
+            els.diamondTop.textContent = '';
+            const topSvc = getServiceById(diamond.top);
+            if (topSvc) {
+              const badge = document.createElement('div');
+              badge.className = 'text-[10px] font-extrabold text-slate-700';
+              badge.textContent = `最上位・項目${topSvc.id}（クリックで外す）`;
+              const title = document.createElement('div');
+              title.className = 'mt-0.5 text-xs font-extrabold text-slate-900';
+              title.textContent = `${topSvc.id} ${topSvc.shortTitle}`;
+              els.diamondTop.appendChild(badge);
+              els.diamondTop.appendChild(title);
+              els.diamondTop.className = `diamond-drop-target cursor-pointer min-h-[64px] rounded-2xl border-2 ${topSvc.borderClass} ${topSvc.bgClass} ${topSvc.hoverBgClass} p-2.5 text-center shadow-sm transition`;
+              els.diamondTop.onclick = () => {
+                diamond.top = null;
+                syncAll();
+              };
+            } else {
+              els.diamondTop.className =
+                'diamond-drop-target flex min-h-[64px] items-center justify-center rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/70 p-2.5 text-center text-xs font-bold text-amber-900/70 transition';
+              els.diamondTop.textContent = 'ここにスライドしてはめる';
+              els.diamondTop.onclick = null;
+            }
+          }
+
+          if (els.diamondMid) {
+            els.diamondMid.textContent = '';
+            for (let i = 0; i < 3; i += 1) {
+              const svcId = diamond.mid[i];
+              const svc = getServiceById(svcId);
+              const box = document.createElement('div');
+              box.setAttribute('data-drop-slot', 'mid');
+              if (svc) {
+                box.className = `diamond-drop-target cursor-pointer min-h-[64px] rounded-2xl border-2 ${svc.borderClass} ${svc.bgClass} ${svc.hoverBgClass} p-2.5 text-center shadow-sm transition`;
+                const tag = document.createElement('div');
+                tag.className = 'text-[10px] font-extrabold text-slate-700';
+                tag.textContent = `中位 ${i + 1}・項目${svc.id}（クリックで外す）`;
+                const title = document.createElement('div');
+                title.className = 'mt-0.5 text-xs font-extrabold text-slate-900';
+                title.textContent = `${svc.id} ${svc.shortTitle}`;
+                box.appendChild(tag);
+                box.appendChild(title);
+                box.onclick = () => {
+                  diamond.mid = diamond.mid.filter((id) => id !== svc.id);
+                  syncAll();
+                };
+              } else {
+                box.className =
+                  'diamond-drop-target flex min-h-[64px] items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-white/80 p-2.5 text-center text-xs font-bold text-slate-400 transition';
+                box.textContent = `中位枠 ${i + 1}（スライド）`;
+              }
+              els.diamondMid.appendChild(box);
+            }
+          }
+
+          if (els.diamondBottom) {
+            els.diamondBottom.textContent = '';
+            const botSvc = getServiceById(diamond.bottom);
+            if (botSvc) {
+              const badge = document.createElement('div');
+              badge.className = 'text-[10px] font-extrabold text-slate-700';
+              badge.textContent = `後回し・項目${botSvc.id}（クリックで外す）`;
+              const title = document.createElement('div');
+              title.className = 'mt-0.5 text-xs font-extrabold text-slate-900';
+              title.textContent = `${botSvc.id} ${botSvc.shortTitle}`;
+              els.diamondBottom.appendChild(badge);
+              els.diamondBottom.appendChild(title);
+              els.diamondBottom.className = `diamond-drop-target cursor-pointer min-h-[64px] rounded-2xl border-2 ${botSvc.borderClass} ${botSvc.bgClass} ${botSvc.hoverBgClass} p-2.5 text-center shadow-sm transition`;
+              els.diamondBottom.onclick = () => {
+                diamond.bottom = null;
+                syncAll();
+              };
+            } else {
+              els.diamondBottom.className =
+                'diamond-drop-target flex min-h-[64px] items-center justify-center rounded-2xl border-2 border-dashed border-slate-400 bg-white p-2.5 text-center text-xs font-bold text-slate-500 transition';
+              els.diamondBottom.textContent = 'ここにスライドしてはめる';
+              els.diamondBottom.onclick = null;
+            }
+          }
+        } catch (err) {
+          console.error('Diamond slot render error:', err);
+        }
+      }
+
+      function updateFinal200LengthFeedback(len) {
+        try {
+          if (!els.final200Guide) return;
+          if (len === 0) {
+            els.final200Guide.textContent =
+              '目安：{　}内を150字程度（130〜170字）。{　}の部分だけ自分で入力しましょう。';
+            els.final200Guide.className = 'mt-1.5 text-[11px] font-medium text-slate-500';
+          } else if (len < 130) {
+            els.final200Guide.textContent = `{　}内は現在${len}字：130〜170字の目安まであと${130 - len}字です。p.179の資料の根拠や「希少性」「効率と公正」「持続可能性」「社会的責任」などの見方・考え方・3つの視点を足してみましょう。`;
+            els.final200Guide.className = 'mt-1.5 text-[11px] font-bold text-amber-700';
+          } else if (len <= 170) {
+            const diff = len - 150;
+            const diffLabel = diff === 0 ? 'ぴったり150字' : diff > 0 ? `150字から+${diff}字` : `150字から${diff}字`;
+            els.final200Guide.textContent = `{　}内は現在${len}字（${diffLabel}）：130〜170字の範囲内です。理由と資料根拠・見方・考え方のつながりを確認しましょう。`;
+            els.final200Guide.className = 'mt-1.5 text-[11px] font-bold text-emerald-700';
+          } else {
+            els.final200Guide.textContent = `{　}内は現在${len}字：170字を超えています。130〜170字（150字程度）になるよう整理してみましょう（${len - 170}字オーバー）。`;
+            els.final200Guide.className = 'mt-1.5 text-[11px] font-bold text-rose-700';
+          }
+        } catch (err) {
+          console.error('Final 200 length feedback error:', err);
+        }
+      }
+
+      function updateFrameworkPreview() {
+        try {
+          const previewEl = els.frameworkPreview;
+          if (!previewEl) return;
+          const prefix = getPrefixFixedText();
+          const innerVal =
+            typeof state.finalSummaryInner === 'string' && state.finalSummaryInner.trim()
+              ? getCountableFinal200Text(state.finalSummaryInner)
+              : els.final200Input && els.final200Input.value.trim()
+              ? getCountableFinal200Text(els.final200Input.value)
+              : DEFAULT_MIDDLE_TEMPLATE;
+          previewEl.textContent = `${prefix}{${innerVal}}${SUFFIX_FIXED_TEXT}`;
+        } catch (err) {
+          console.error('Framework preview update error:', err);
+        }
+      }
+
+      function renderTemplatePreview() {
+        try {
+          const prefixText = getPrefixFixedText();
+          if (els.editorPrefixFixed) els.editorPrefixFixed.textContent = prefixText;
+          if (els.editorSuffixFixed) els.editorSuffixFixed.textContent = SUFFIX_FIXED_TEXT;
+          updateFrameworkPreview();
+        } catch (err) {
+          console.error('Template preview render error:', err);
+        }
+      }
+
+      function renderSummarySection() {
+        updateFrameworkPreview();
+        renderTemplatePreview();
+      }
+
+      function getFriendsLines() {
+        const entries = [
+          {
+            fallbackLabel: '友達1',
+            name: els.friendAName ? els.friendAName.value.trim() : '',
+            city: els.friendACity ? els.friendACity.value.trim() : '',
+            top: els.friendATop ? els.friendATop.value.trim() : '',
+            bottom: els.friendABottom ? els.friendABottom.value.trim() : '',
+          },
+          {
+            fallbackLabel: '友達2',
+            name: els.friendBName ? els.friendBName.value.trim() : '',
+            city: els.friendBCity ? els.friendBCity.value.trim() : '',
+            top: els.friendBTop ? els.friendBTop.value.trim() : '',
+            bottom: els.friendBBottom ? els.friendBBottom.value.trim() : '',
+          },
+        ];
+
+        if (friendCEnabled) {
+          entries.push({
+            fallbackLabel: '友達3',
+            name: els.friendCName ? els.friendCName.value.trim() : '',
+            city: els.friendCCity ? els.friendCCity.value.trim() : '',
+            top: els.friendCTop ? els.friendCTop.value.trim() : '',
+            bottom: els.friendCBottom ? els.friendCBottom.value.trim() : '',
+          });
+        }
+
+        return entries.map((e) => {
+          const label = e.name ? `${e.name}（${e.fallbackLabel}）` : e.fallbackLabel;
+          const parts = [];
+          if (e.city) parts.push(`出店先：${e.city}`);
+          if (e.top) parts.push(`最上位：${e.top}`);
+          if (e.bottom) parts.push(`後回し：${e.bottom}`);
+          return parts.length > 0 ? `${label}｜${parts.join(' ／ ')}` : `${label}：未入力`;
+        });
+      }
+
+      function renderFriendCVisibility() {
+        try {
+          if (els.friendCFields) {
+            if (friendCEnabled) {
+              els.friendCFields.classList.remove('hidden');
+            } else {
+              els.friendCFields.classList.add('hidden');
+            }
+          }
+          if (els.friendCPlaceholder) {
+            if (friendCEnabled) {
+              els.friendCPlaceholder.classList.add('hidden');
+            } else {
+              els.friendCPlaceholder.classList.remove('hidden');
+            }
+          }
+          if (els.btnAddFriendC) {
+            if (friendCEnabled) {
+              els.btnAddFriendC.classList.add('hidden');
+            } else {
+              els.btnAddFriendC.classList.remove('hidden');
+            }
+          }
+          if (els.btnRemoveFriendC) {
+            if (friendCEnabled) {
+              els.btnRemoveFriendC.classList.remove('hidden');
+            } else {
+              els.btnRemoveFriendC.classList.add('hidden');
+            }
+          }
+        } catch (err) {
+          console.error('Render friend C visibility error:', err);
+        }
+      }
+
+      function applyServiceBackgroundToSelect(selectEl) {
+        if (!selectEl) return;
+        const svc = getServiceByLabel(selectEl.value);
+        if (svc) {
+          selectEl.className = `friend-sync-input mt-1 w-full rounded-xl border-2 ${svc.borderClass} ${svc.bgClass} px-2.5 py-2 text-xs font-extrabold text-slate-900 transition`;
+        } else {
+          selectEl.className =
+            'friend-sync-input mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900 transition';
+        }
+      }
+
+      function applyServiceBackgroundToBox(boxEl, service, emptyText) {
+        if (!boxEl) return;
+        if (service) {
+          boxEl.textContent = `${service.id} ${service.shortTitle}`;
+          boxEl.className = `mt-1 rounded-xl border-2 ${service.borderClass} ${service.bgClass} px-2.5 py-2 text-xs font-extrabold text-slate-900 transition`;
+        } else {
+          boxEl.textContent = emptyText || '未選択';
+          boxEl.className =
+            'mt-1 rounded-xl border border-teal-200/80 bg-white px-2.5 py-2 text-xs font-bold text-slate-900 transition';
+        }
+      }
+
+      function updateBlanksCountDisplay(innerText) {
+        if (!els.finalBlanksCount) return;
+        const matches = [...String(innerText || '').matchAll(/（([^）]*)）/g)];
+        els.finalBlanksCount.textContent = '';
+        if (matches.length === 0) return;
+
+        matches.forEach((m, idx) => {
+          const content = m[1] || '';
+          const isPlaceholderOnly = /^[\s　]*$/.test(content);
+          const len = isPlaceholderOnly ? 0 : content.trim().length;
+          const badge = document.createElement('span');
+          badge.className =
+            'rounded-lg border border-stone-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700';
+          badge.textContent = `（　）${idx + 1}：${len}字`;
+          els.finalBlanksCount.appendChild(badge);
+        });
+      }
+
+      function syncAll() {
+        try {
+          if (els.cityReasonInput && els.cityReasonCount) {
+            els.cityReasonCount.textContent = `${els.cityReasonInput.value.length}字`;
+          }
+          if (els.topReasonInput && els.topReasonCount) {
+            els.topReasonCount.textContent = `${els.topReasonInput.value.length}字`;
+          }
+          if (els.bottomReasonInput && els.bottomReasonCount) {
+            els.bottomReasonCount.textContent = `${els.bottomReasonInput.value.length}字`;
+          }
+          if (els.groupMemoInput && els.groupMemoCount) {
+            els.groupMemoCount.textContent = `${els.groupMemoInput.value.length}字`;
+          }
+
+          renderDiamondSlots();
+          renderFriendCVisibility();
+
+          [
+            els.friendATop,
+            els.friendABottom,
+            els.friendBTop,
+            els.friendBBottom,
+            els.friendCTop,
+            els.friendCBottom,
+          ].forEach((sel) => applyServiceBackgroundToSelect(sel));
+
+          const myName = els.nameInput ? els.nameInput.value.trim() : '';
+          const cityVal = els.citySelect ? els.citySelect.value : '';
+          const myCityText = cityVal ? `${cityVal}市` : '未選択';
+          const topService = getServiceById(diamond.top);
+          const bottomService = getServiceById(diamond.bottom);
+
+          if (els.step3MyName) {
+            els.step3MyName.textContent = myName || '未入力';
+          }
+          if (els.step3MyCity) {
+            els.step3MyCity.textContent = myCityText;
+          }
+          applyServiceBackgroundToBox(els.step3MyTop, topService, '未選択');
+          applyServiceBackgroundToBox(els.step3MyBottom, bottomService, '未選択');
+
+          if (els.classInput && els.cardClass) {
+            els.cardClass.textContent = els.classInput.value.trim() || '—';
+          }
+          if (els.numberInput && els.cardNumber) {
+            els.cardNumber.textContent = els.numberInput.value.trim() || '—';
+          }
+          if (els.nameInput && els.cardName) {
+            els.cardName.textContent = els.nameInput.value.trim() || '—';
+          }
+
+          if (els.cardCity) {
+            els.cardCity.textContent = myCityText;
+          }
+          if (els.cardCityReason) {
+            els.cardCityReason.textContent =
+              els.cityReasonInput && els.cityReasonInput.value.trim()
+                ? els.cityReasonInput.value.trim()
+                : '（未記入）';
+          }
+
+          if (els.cardTopService) {
+            els.cardTopService.textContent = topService
+              ? `【${topService.id}】${topService.shortTitle}`
+              : '未選択';
+          }
+          if (els.cardBottomService) {
+            els.cardBottomService.textContent = bottomService
+              ? `【${bottomService.id}】${bottomService.shortTitle}`
+              : '未選択';
+          }
+          if (els.cardTopReason) {
+            els.cardTopReason.textContent =
+              els.topReasonInput && els.topReasonInput.value.trim()
+                ? els.topReasonInput.value.trim()
+                : '（未記入）';
+          }
+          if (els.cardBottomReason) {
+            els.cardBottomReason.textContent =
+              els.bottomReasonInput && els.bottomReasonInput.value.trim()
+                ? els.bottomReasonInput.value.trim()
+                : '（未記入）';
+          }
+
+          if (els.cardFriendsSummary) {
+            els.cardFriendsSummary.textContent = '';
+            getFriendsLines().forEach((line) => {
+              const p = document.createElement('div');
+              p.textContent = line;
+              els.cardFriendsSummary.appendChild(p);
+            });
+          }
+
+          if (els.cardGroupMemo) {
+            els.cardGroupMemo.textContent =
+              els.groupMemoInput && els.groupMemoInput.value.trim()
+                ? els.groupMemoInput.value.trim()
+                : '（未記入）';
+          }
+
+          const final200Middle = els.final200Input ? els.final200Input.value : '';
+          const countableText = getCountableFinal200Text(final200Middle);
+          const final200Len = countableText.length;
+          const fullSummaryText = final200Middle.trim() ? buildFullSummaryText(final200Middle) : '';
+
+          if (els.final200Count) {
+            els.final200Count.textContent = `{ }内 ${final200Len}字`;
+          }
+          if (els.finalFullCount) {
+            els.finalFullCount.textContent = `全体 ${fullSummaryText.length}字`;
+          }
+          updateBlanksCountDisplay(countableText);
+          updateFinal200LengthFeedback(final200Len);
+          renderSummarySection();
+
+          if (els.cardFinal200) {
+            els.cardFinal200.textContent = fullSummaryText || '（未記入・{　}内を150字程度で記述）';
+          }
+          if (els.cardFinal200Len) {
+            els.cardFinal200Len.textContent = `{ }内 ${final200Len}字`;
+          }
+        } catch (err) {
+          console.error('Sync error:', err);
+        }
+      }
+
+      function renderSubmissionCard() {
+        try {
+          if (els.classInput && els.cardClass) {
+            els.cardClass.textContent = els.classInput.value.trim() || '—';
+          }
+          if (els.numberInput && els.cardNumber) {
+            els.cardNumber.textContent = els.numberInput.value.trim() || '—';
+          }
+          if (els.nameInput && els.cardName) {
+            els.cardName.textContent = els.nameInput.value.trim() || '—';
+          }
+
+          const cityVal = els.citySelect ? els.citySelect.value : '';
+          const myCityText = cityVal ? `${cityVal}市` : '未選択';
+          if (els.cardCity) {
+            els.cardCity.textContent = myCityText;
+          }
+          if (els.cardCityReason) {
+            els.cardCityReason.textContent =
+              els.cityReasonInput && els.cityReasonInput.value.trim()
+                ? els.cityReasonInput.value.trim()
+                : '（未記入）';
+          }
+
+          const topService = getServiceById(diamond.top);
+          const bottomService = getServiceById(diamond.bottom);
+
+          if (els.cardTopService) {
+            els.cardTopService.textContent = topService
+              ? `【${topService.id}】${topService.shortTitle}`
+              : '未選択';
+          }
+          if (els.cardBottomService) {
+            els.cardBottomService.textContent = bottomService
+              ? `【${bottomService.id}】${bottomService.shortTitle}`
+              : '未選択';
+          }
+          if (els.cardTopReason) {
+            els.cardTopReason.textContent =
+              els.topReasonInput && els.topReasonInput.value.trim()
+                ? els.topReasonInput.value.trim()
+                : '（未記入）';
+          }
+          if (els.cardBottomReason) {
+            els.cardBottomReason.textContent =
+              els.bottomReasonInput && els.bottomReasonInput.value.trim()
+                ? els.bottomReasonInput.value.trim()
+                : '（未記入）';
+          }
+
+          if (els.cardFriendsSummary) {
+            els.cardFriendsSummary.textContent = '';
+            getFriendsLines().forEach((line) => {
+              const p = document.createElement('div');
+              p.textContent = line;
+              els.cardFriendsSummary.appendChild(p);
+            });
+          }
+
+          if (els.cardGroupMemo) {
+            els.cardGroupMemo.textContent =
+              els.groupMemoInput && els.groupMemoInput.value.trim()
+                ? els.groupMemoInput.value.trim()
+                : '（未記入）';
+          }
+
+          const final200Middle = els.final200Input ? els.final200Input.value : '';
+          const countableText = getCountableFinal200Text(final200Middle);
+          const final200Len = countableText.length;
+          const fullSummaryText = final200Middle.trim() ? buildFullSummaryText(final200Middle) : '';
+
+          if (els.final200Count) {
+            els.final200Count.textContent = `{ }内 ${final200Len}字`;
+          }
+          if (els.finalFullCount) {
+            els.finalFullCount.textContent = `全体 ${fullSummaryText.length}字`;
+          }
+          updateBlanksCountDisplay(countableText);
+          updateFinal200LengthFeedback(final200Len);
+          renderSummarySection();
+          renderSubmissionCard();
+        } catch (err) {
+          console.error('Sync error:', err);
+        }
+      }
+
+      function buildSubmissionPlainText() {
+        try {
+          const cls = els.classInput ? els.classInput.value.trim() : '';
+          const num = els.numberInput ? els.numberInput.value.trim() : '';
+          const name = els.nameInput ? els.nameInput.value.trim() : '';
+          const city = els.citySelect && els.citySelect.value ? `${els.citySelect.value}市` : '未選択';
+          const cityReason = els.cityReasonInput ? els.cityReasonInput.value.trim() : '';
+          const topSvc = getServiceById(diamond.top);
+          const midSvcs = diamond.mid.map((id) => getServiceById(id)).filter(Boolean);
+          const botSvc = getServiceById(diamond.bottom);
+          const topReason = els.topReasonInput ? els.topReasonInput.value.trim() : '';
+          const botReason = els.bottomReasonInput ? els.bottomReasonInput.value.trim() : '';
+          const friendLines = getFriendsLines();
+          const memo = els.groupMemoInput ? els.groupMemoInput.value.trim() : '';
+          const final200Middle = els.final200Input ? els.final200Input.value.trim() : '';
+          const countableFinal200Len = getCountableFinal200Text(final200Middle).length;
+          const fullSummaryText = final200Middle ? buildFullSummaryText(final200Middle) : '';
+
+          const lines = [
+            '【コンビニエンスストアの新たなサービスを企画しよう】提出カード',
+            `組：${cls || '—'} / 出席番号：${num || '—'} / 氏名：${name || '—'}`,
+            '',
+            `■ 改めて選んだ出店先：${city}`,
+            `理由：${cityReason || '（未記入）'}`,
+            '',
+            '■ ダイヤモンドランキング',
+            `最上位（1つ）：${topSvc ? `【${topSvc.id}】${topSvc.title}` : '未選択'}`,
+            `中位（3つ）：${
+              midSvcs.length > 0 ? midSvcs.map((s) => `【${s.id}】${s.shortTitle}`).join('、') : '未選択'
+            }`,
+            `後回し（1つ）：${botSvc ? `【${botSvc.id}】${botSvc.title}` : '未選択'}`,
+            `最上位にした理由：${topReason || '（未記入）'}`,
+            `後回しにした理由：${botReason || '（未記入）'}`,
+            '',
+            '■ グループ交流（友達の選択・ダイヤ＆気づき）',
+            ...friendLines,
+            memo ? `気づき：${memo}` : '気づき：（未記入）',
+            '',
+            `■ 最終まとめ（{ }内 ${countableFinal200Len}字）`,
+            fullSummaryText || '（未記入）',
+          ];
+          return lines.join('\n');
+        } catch (err) {
+          console.error('Build text error:', err);
+          return '';
+        }
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const result = [];
+        const rawLines = String(text || '').split('\n');
+        rawLines.forEach((line) => {
+          if (!line) {
+            result.push('');
+            return;
+          }
+          let current = '';
+          for (let i = 0; i < line.length; i += 1) {
+            const ch = line[i];
+            const test = current + ch;
+            if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+              result.push(current);
+              current = ch;
+            } else {
+              current = test;
+            }
+          }
+          if (current) {
+            result.push(current);
+          }
+        });
+        return result;
+      }
+
+      function handleSaveImage() {
+        try {
+          setActiveStepTab('card', false);
+          const plainText = buildSubmissionPlainText();
+          const canvas = document.createElement('canvas');
+          const width = 1080;
+          const lineHeight = 28;
+          const padX = 48;
+          const padY = 48;
+
+          const measureCtx = canvas.getContext('2d');
+          if (!measureCtx) {
+            showToast('画像を生成できませんでした');
+            return;
+          }
+          measureCtx.font = '600 18px "Noto Sans JP", sans-serif';
+          const wrappedLines = wrapCanvasText(measureCtx, plainText, width - padX * 2);
+          const height = Math.max(640, padY * 2 + wrappedLines.length * lineHeight + 24);
+
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            showToast('画像を生成できませんでした');
+            return;
+          }
+
+          ctx.fillStyle = '#f5f5f4';
+          ctx.fillRect(0, 0, width, height);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(24, 24, width - 48, height - 48);
+
+          ctx.strokeStyle = '#d6d3d1';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(24, 24, width - 48, height - 48);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '600 18px "Noto Sans JP", sans-serif';
+          ctx.textBaseline = 'top';
+
+          let y = padY;
+          wrappedLines.forEach((line) => {
+            if (line.startsWith('【') || line.startsWith('■ ')) {
+              ctx.fillStyle = '#0f766e';
+              ctx.font = '700 19px "Noto Sans JP", sans-serif';
+            } else {
+              ctx.fillStyle = '#1e293b';
+              ctx.font = '500 18px "Noto Sans JP", sans-serif';
+            }
+            ctx.fillText(line, padX, y);
+            y += lineHeight;
+          });
+
+          const link = document.createElement('a');
+          const namePart = els.nameInput && els.nameInput.value.trim() ? `_${els.nameInput.value.trim()}` : '';
+          link.download = `提出カード${namePart}.png`;
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('提出カードをPNG画像として保存しました');
+        } catch (err) {
+          console.error('Save image error:', err);
+          showToast('画像の保存に失敗しました');
+        }
+      }
+
+      async function handleCopyCard() {
+        const text = buildSubmissionPlainText();
+        if (!text) {
+          showToast('コピーする内容を作成できませんでした');
+          return;
+        }
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+            showToast('提出内容をクリップボードにコピーしました');
+            return;
+          }
+        } catch (_) {
+          // Fallback to execCommand below
+        }
+
+        try {
+          const tempArea = document.createElement('textarea');
+          tempArea.value = text;
+          tempArea.setAttribute('readonly', '');
+          tempArea.style.position = 'fixed';
+          tempArea.style.left = '-9999px';
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          let ok = false;
+          if (typeof document.execCommand === 'function') {
+            ok = document.execCommand('copy');
+          }
+          document.body.removeChild(tempArea);
+          if (ok) {
+            showToast('提出内容をコピーしました');
+          } else {
+            showToast('自動コピーが使えない環境のため、「画像として保存」をご利用ください');
+          }
+        } catch (err) {
+          console.error('Copy fallback error:', err);
+          showToast('コピーに失敗しました');
+        }
+      }
+
+      function performReset() {
+        try {
+          if (els.classInput) els.classInput.value = '';
+          if (els.numberInput) els.numberInput.value = '';
+          if (els.nameInput) els.nameInput.value = '';
+          if (els.citySelect) els.citySelect.value = '';
+          if (els.cityReasonInput) els.cityReasonInput.value = '';
+          if (els.topReasonInput) els.topReasonInput.value = '';
+          if (els.bottomReasonInput) els.bottomReasonInput.value = '';
+          if (els.friendAName) els.friendAName.value = '';
+          if (els.friendACity) els.friendACity.value = '';
+          if (els.friendATop) els.friendATop.value = '';
+          if (els.friendABottom) els.friendABottom.value = '';
+          if (els.friendBName) els.friendBName.value = '';
+          if (els.friendBCity) els.friendBCity.value = '';
+          if (els.friendBTop) els.friendBTop.value = '';
+          if (els.friendBBottom) els.friendBBottom.value = '';
+          if (els.friendCName) els.friendCName.value = '';
+          if (els.friendCCity) els.friendCCity.value = '';
+          if (els.friendCTop) els.friendCTop.value = '';
+          if (els.friendCBottom) els.friendCBottom.value = '';
+          friendCEnabled = false;
+          if (els.groupMemoInput) els.groupMemoInput.value = '';
+          if (els.final200Input) els.final200Input.value = '';
+
+          state.finalSummaryInner = '';
+          diamond.top = null;
+          diamond.mid = [];
+          diamond.bottom = null;
+          targetSlot = 'top';
+          activeChartKey = 'age';
+          activeCityExample = 'A';
+          setActiveStepTab('1', false);
+
+          renderCityExample();
+          renderChart();
+          syncAll();
+          showToast('初期状態にリセットしました');
+        } catch (err) {
+          console.error('Reset error:', err);
+        }
+      }
+
+      function handleResetClick() {
+        try {
+          if (!resetArmed) {
+            resetArmed = true;
+            if (els.btnResetAll) {
+              els.btnResetAll.textContent = 'もう一度押すとリセット';
+              els.btnResetAll.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+            }
+            showToast('入力内容をすべて消去するには、もう一度リセットを押してください');
+            if (resetArmTimer) window.clearTimeout(resetArmTimer);
+            resetArmTimer = window.setTimeout(() => {
+              resetArmed = false;
+              if (els.btnResetAll) {
+                els.btnResetAll.textContent = 'リセット';
+                els.btnResetAll.classList.remove('bg-rose-100', 'border-rose-400', 'text-rose-900');
+              }
+            }, 4000);
+          } else {
+            resetArmed = false;
+            if (resetArmTimer) window.clearTimeout(resetArmTimer);
+            if (els.btnResetAll) {
+              els.btnResetAll.textContent = 'リセット';
+              els.btnResetAll.classList.remove('bg-rose-100', 'border-rose-400', 'text-rose-900');
+            }
+            performReset();
+          }
+        } catch (err) {
+          console.error('Reset arm error:', err);
+          performReset();
+        }
+      }
+
+      // Bind standard input listeners
+      [
+        els.classInput,
+        els.numberInput,
+        els.nameInput,
+        els.citySelect,
+        els.cityReasonInput,
+        els.topReasonInput,
+        els.bottomReasonInput,
+        els.friendAName,
+        els.friendACity,
+        els.friendATop,
+        els.friendABottom,
+        els.friendBName,
+        els.friendBCity,
+        els.friendBTop,
+        els.friendBBottom,
+        els.friendCName,
+        els.friendCCity,
+        els.friendCTop,
+        els.friendCBottom,
+        els.groupMemoInput,
+      ].forEach((inputEl) => {
+        if (inputEl) {
+          inputEl.addEventListener('input', syncAll);
+          inputEl.addEventListener('change', syncAll);
+        }
+      });
+
+      if (els.final200Input) {
+        els.final200Input.addEventListener('input', (e) => {
+          state.finalSummaryInner = e.target.value;
+          saveState();
+          renderSummarySection();
+          renderSubmissionCard();
+          syncAll();
+        });
+      }
+
+      if (els.btnSetBasicTemplate) {
+        els.btnSetBasicTemplate.addEventListener('click', () => {
+          const basicText = DEFAULT_MIDDLE_TEMPLATE;
+          state.finalSummaryInner = basicText;
+          saveState();
+          if (els.final200Input) {
+            els.final200Input.value = basicText;
+            els.final200Input.focus();
+          }
+          renderSummarySection();
+          renderSubmissionCard();
+          syncAll();
+          showToast('{}内を基本形にセットしました');
+        });
+      }
+
+      document.querySelectorAll('.step-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const stepId = btn.getAttribute('data-step-tab');
+          if (stepId) {
+            setActiveStepTab(stepId, false);
+          }
+        });
+      });
+
+      document.querySelectorAll('.next-step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextId = btn.getAttribute('data-next-step');
+          if (nextId) {
+            setActiveStepTab(nextId, true);
+          }
+        });
+      });
+
+      document.querySelectorAll('.slot-select-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slot = btn.getAttribute('data-slot');
+          if (slot === 'top' || slot === 'mid' || slot === 'bottom') {
+            targetSlot = slot;
+            renderDiamondSlots();
+          }
+        });
+      });
+
+      document.querySelectorAll('.chart-tab').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+          const key = tabBtn.getAttribute('data-chart');
+          if (key && Object.prototype.hasOwnProperty.call(CHARTS, key)) {
+            activeChartKey = key;
+            renderChart();
+          }
+        });
+      });
+
+      document.querySelectorAll('.city-example-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cityKey = btn.getAttribute('data-city-example');
+          if (cityKey && Object.prototype.hasOwnProperty.call(CITY_EXAMPLES, cityKey)) {
+            activeCityExample = cityKey;
+            renderCityExample();
+          }
+        });
+      });
+
+      if (els.btnClearDiamond) {
+        els.btnClearDiamond.addEventListener('click', () => {
+          diamond.top = null;
+          diamond.mid = [];
+          diamond.bottom = null;
+          targetSlot = 'top';
+          syncAll();
+          showToast('ダイヤモンドランキングをクリアしました');
+        });
+      }
+
+      if (els.btnCopyCard) {
+        els.btnCopyCard.addEventListener('click', handleCopyCard);
+      }
+
+      if (els.btnSaveImage) {
+        els.btnSaveImage.addEventListener('click', handleSaveImage);
+      }
+
+      if (els.btnResetAll) {
+        els.btnResetAll.addEventListener('click', handleResetClick);
+      }
+
+      if (els.btnAddFriendC) {
+        els.btnAddFriendC.addEventListener('click', () => {
+          friendCEnabled = true;
+          syncAll();
+          if (els.friendCName) {
+            els.friendCName.focus();
+          }
+          showToast('友達 3（4人目）を追加しました');
+        });
+      }
+
+      if (els.btnRemoveFriendC) {
+        els.btnRemoveFriendC.addEventListener('click', () => {
+          friendCEnabled = false;
+          if (els.friendCName) els.friendCName.value = '';
+          if (els.friendCCity) els.friendCCity.value = '';
+          if (els.friendCTop) els.friendCTop.value = '';
+          if (els.friendCBottom) els.friendCBottom.value = '';
+          syncAll();
+          showToast('友達 3（4人目）を消去しました');
+        });
+      }
+
+      // Initial render
+      setActiveStepTab(activeStepTab, false);
+      renderCityExample();
+      initStep2ReferenceImages();
+      renderChart();
+      renderTemplatePreview();
+      syncAll();
+    })();
+  </script>
+</body>
+</html>
